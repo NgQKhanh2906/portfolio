@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/data/site-config";
 import { ThemeScript } from "@/components/theme/theme-script";
@@ -8,6 +8,13 @@ import { SkipLink } from "@/components/layout/skip-link";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { ScrollProgress } from "@/components/layout/scroll-progress";
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin", "vietnamese"],
+  variable: "--font-display",
+  display: "swap",
+  weight: ["600", "700", "800"],
+});
 
 const inter = Inter({
   subsets: ["latin", "vietnamese"],
@@ -31,15 +38,18 @@ export const metadata: Metadata = {
   },
   description: siteConfig.tagline,
   keywords: [
-    "Nguyen Quoc Khanh",
+    "Nguyễn Quốc Khánh",
+    "NgKhnh",
     "Web Developer",
     "Frontend Developer",
     "Full-stack Developer",
+    "PTIT",
     "React",
-    "Next.js",
-    "TypeScript",
     "Tailwind CSS",
-    "PostgreSQL",
+    "Java",
+    "Spring Boot",
+    "MySQL",
+    "Node.js",
   ],
   authors: [{ name: siteConfig.name, url: siteConfig.url }],
   creator: siteConfig.name,
@@ -64,8 +74,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FAFAF9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B0B0C" },
+    { media: "(prefers-color-scheme: light)", color: "#EDF4FF" },
+    { media: "(prefers-color-scheme: dark)", color: "#0C1426" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -80,15 +90,15 @@ export default function RootLayout({
     <html
       lang="vi"
       suppressHydrationWarning
-      className={`${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${plusJakartaSans.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         <ThemeScript />
       </head>
       <body className="font-sans antialiased bg-bg text-text selection:bg-accent/20 selection:text-accent">
         <ThemeProvider>
-          <ScrollProgress />
           <SkipLink />
+          <ScrollProgress />
           <div className="flex min-h-screen flex-col">
             <SiteHeader />
             <main id="main-content" className="flex-1">

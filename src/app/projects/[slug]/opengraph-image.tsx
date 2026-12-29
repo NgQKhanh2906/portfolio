@@ -46,7 +46,7 @@ export default async function ProjectOpenGraphImage({
 
   const techNames = project
     ? project.tech.slice(0, 5).map((slug) => TECH_REGISTRY[slug]?.name ?? slug)
-    : ["Next.js", "TypeScript", "PostgreSQL"];
+    : ["React", "TypeScript", "Java", "Spring Boot", "MySQL"];
 
   return new ImageResponse(
     (
@@ -57,7 +57,7 @@ export default async function ProjectOpenGraphImage({
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#0B0B0C",
+          backgroundColor: "#0E0F11",
           color: "#F4F4F6",
           padding: "56px",
           fontFamily: "Segoe UI",
@@ -70,8 +70,8 @@ export default async function ProjectOpenGraphImage({
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
-            backgroundColor: "#111019",
-            border: "1px solid #27272B",
+            backgroundColor: "#16181C",
+            border: "1px solid #272A30",
             borderRadius: "20px",
             padding: "48px 52px",
           }}
@@ -120,10 +120,10 @@ export default async function ProjectOpenGraphImage({
                 alignItems: "center",
                 padding: "8px 18px",
                 borderRadius: "9999px",
-                backgroundColor: "#0B0B0C",
-                border: "1px solid #27272B",
+                backgroundColor: "#0E0F11",
+                border: "1px solid #272A30",
                 fontSize: "18px",
-                color: "#8B5CF6",
+                color: "#2DD4A3",
               }}
             >
               {role}
@@ -170,7 +170,7 @@ export default async function ProjectOpenGraphImage({
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              borderTop: "1px solid #27272B",
+              borderTop: "1px solid #272A30",
               paddingTop: "24px",
               width: "100%",
             }}
@@ -189,8 +189,8 @@ export default async function ProjectOpenGraphImage({
                     display: "flex",
                     padding: "6px 14px",
                     borderRadius: "8px",
-                    backgroundColor: "#0B0B0C",
-                    border: "1px solid #27272B",
+                    backgroundColor: "#0E0F11",
+                    border: "1px solid #272A30",
                     fontSize: "16px",
                     color: "#2DD4A3",
                   }}
@@ -206,7 +206,7 @@ export default async function ProjectOpenGraphImage({
                 alignItems: "center",
                 gap: "10px",
                 fontSize: "18px",
-                color: "#D4D4D8",
+                color: "#F4F4F6",
               }}
             >
               <div style={{ display: "flex", color: "#F4F4F6" }}>

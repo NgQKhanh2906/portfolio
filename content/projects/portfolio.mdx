@@ -1,11 +1,11 @@
 ---
 title: "Portfolio Web Application"
 slug: "portfolio"
-summary: "Portfolio cá nhân full-stack chuẩn Engineering Notebook với Next.js 14, Drizzle ORM, Supabase và đo lường hiệu năng thực tế."
-coverImage: "/images/projects/portfolio-cover.png"
+summary: "Portfolio cá nhân theo phong cách Clean Editorial với Next.js 14 App Router, TypeScript, Tailwind CSS, Case Study MDX, biểu mẫu liên hệ chống spam và Dynamic OG Edge."
+coverImage: ""
 year: 2026
 role: "Full-stack Developer"
-teamSize: "1 người (Cá nhân)"
+teamSize: "Dự án cá nhân (1 người)"
 period: "10/2026 - 11/2026"
 tech:
   - nextjs
@@ -18,42 +18,42 @@ tech:
   - vercel
 featured: true
 published: true
-order: 1
+order: 2
 links:
   demo: "https://nqkhanh.dev"
   source: "https://github.com/NgQKhanh2906/portfolio"
 ---
 
 ## Bối cảnh và bài toán
-Hầu hết các trang portfolio lập trình viên hiện nay rơi vào hai thái cực: hoặc quá đơn giản như một bản CV tĩnh, hoặc lạm dụng animation 3D và màu sắc sặc sỡ làm giảm trải nghiệm đọc và tốc độ tải trang.
-Bài toán đặt ra là xây dựng một trang web cá nhân vừa thể hiện được tư duy thiết kế tối giản, sạch sẽ theo phong cách Engineering Notebook, vừa chứng minh năng lực full-stack qua các tính năng thực tế: cơ sở dữ liệu quan hệ, xác thực OAuth, rate limit, kiểm thử tự động và đo lường hiệu năng.
+Nhiều trang portfolio lập trình viên thường rơi vào hai thái cực: hoặc chỉ là một trang thông tin tĩnh thiếu bối cảnh kỹ thuật của dự án, hoặc lạm dụng hiệu ứng trang trí nặng nề gây khó đọc đối với nhà tuyển dụng.
+
+Bài toán đặt ra là xây dựng một trang Portfolio cá nhân theo phong cách **Clean Editorial** kết hợp tính kỷ luật của **Engineering Notebook**: hiển thị trung thực 100% hồ sơ học tập và kỹ năng thực tế, trình bày dự án dưới dạng Case Study có cấu trúc rõ ràng, đồng thời tích hợp kênh liên hệ trực tiếp an toàn và tối ưu SEO.
 
 ## Mục tiêu và ràng buộc
-- **Mục tiêu kỹ thuật:**
-  - First Load JS của trang chủ phải luôn dưới 150 kB.
-  - Điểm Accessibility và SEO đạt 100 điểm theo tiêu chuẩn Google Lighthouse.
-  - Hỗ trợ chế độ Dark/Light với cơ chế triệt tiêu hoàn toàn hiện tượng nháy trắng (Zero Flash Theme).
-- **Ràng buộc hệ thống:**
-  - Hoạt động ổn định trên hạ tầng Serverless miễn phí (Vercel, Supabase, Upstash Redis).
-  - Không sử dụng thư viện UI bên ngoài; toàn bộ Primitive UI phải được viết tay theo chuẩn WAI-ARIA.
+- **Kiến trúc tinh gọn 3 tuyến đường cốt lõi:** Tập trung toàn bộ trải nghiệm vào Trang chủ (`/`), Dự án & Case Study (`/projects`, `/projects/[slug]`) và Liên hệ (`/contact`), loại bỏ các tuyến đường thử nghiệm không cần thiết.
+- **Khả năng đọc và tiếp cận (Accessibility):** Mặc định chế độ Sáng để tối ưu khả năng đọc cho nhà tuyển dụng, hỗ trợ chuyển sang chế độ Tối không chớp nháy (Zero Flash Theme), đặt `SkipLink` đúng thứ tự phím `Tab` đầu tiên và tôn trọng `prefers-reduced-motion`.
+- **Tự chủ thành phần giao diện và kiểm soát dữ liệu:** Các primitive UI viết tay kết hợp Tailwind CSS, toàn bộ nội dung MDX được kiểm tra tự động trước khi build và có cơ chế fallback an toàn khi thiếu biến môi trường bên ngoài.
 
 ## Kiến trúc giải pháp
-Ứng dụng được kiến trúc theo mô hình Serverless Jamstack mở rộng:
-- **Presentation Layer:** React Server Components (RSC) kết hợp Next.js 14 App Router để giảm tối đa kích thước bundle client.
-- **API & Telemetry Layer:** Route Handlers cung cấp dữ liệu GitHub Telemetry trực tiếp (ISR) và bộ đếm lượt xem bài viết theo thời gian thực.
-- **Persistence Tier:** Supabase PostgreSQL quản lý dữ liệu qua Drizzle ORM type-safe, Upstash Redis đảm nhiệm caching và rate-limiting.
+Ứng dụng được tổ chức theo cấu trúc phân tầng rõ ràng trên **Next.js 14 App Router**:
+- **Presentation & Content Layer (`src/app`, `src/components`, `content/projects`):** Kết hợp React Server Components cho phần nội dung tĩnh/MDX và Client Components cho các phần tương tác như `CommandPalette` (tải lười bằng `next/dynamic`), bộ lọc công nghệ `/projects?tech=...` và màn hình 404 tương tác.
+- **Contact & Anti-Bot Layer (`src/actions/contact.ts`, `src/lib/crypto.ts`, `src/lib/rate-limit.ts`):** Biểu mẫu liên hệ sử dụng Server Action xác thực dữ liệu bằng Zod, bẫy Honeypot ẩn, token ký HMAC-SHA256 kiểm tra thời gian thao tác tối thiểu, giới hạn tần suất qua Upstash Redis REST API (kèm fallback bộ nhớ), lưu bản ghi bằng Drizzle ORM trên PostgreSQL và gửi email thông báo qua Resend API.
+- **Telemetry, SEO & Security Layer (`src/app/api/*`, `opengraph-image.tsx`, `next.config.mjs`):** Endpoint `/api/telemetry` lấy dữ liệu GitHub theo chu kỳ ISR 3600 giây, bộ đếm lượt xem `/api/views/[slug]`, ảnh Open Graph sinh động trên Edge Runtime kèm font tiếng Việt, `sitemap.xml`, `robots.txt` và bộ HTTP Security Headers (`Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`).
 
 ## Quyết định kỹ thuật và trade-off
-- **Drizzle ORM thay vì Prisma:** Drizzle có dung lượng bundle nhẹ hơn, biên dịch trực tiếp sang câu truy vấn SQL thuần túy và không cần binary engine chạy ngầm, rất tối ưu cho môi trường Vercel Serverless Functions.
-- **Hệ thống Design Tokens CSS tự viết:** Thay vì dùng shadcn/ui nguyên mẫu, dự án tự xây dựng các thành phần UI để kiểm soát 100% kích thước mã nguồn và khả năng tùy biến màu sắc 3 lớp.
+- **Tinh gọn kiến trúc về 3 tuyến đường (`/`, `/projects`, `/contact`):**
+  - *Lý do:* Thay vì mở rộng nhiều trang phụ phân tán sự chú ý, việc tập trung vào 3 tuyến đường cốt lõi giúp nhà tuyển dụng tiếp cận ngay hồ sơ năng lực, Case Study và biểu mẫu liên hệ chỉ trong 1–2 cú nhấp chuột.
+- **Chống spam bằng Honeypot + HMAC Token thay vì CAPTCHA bên thứ ba:**
+  - *Lý do:* Giữ luồng gửi liên hệ mượt mà cho người dùng thật, không phụ thuộc script bên ngoài, nhưng vẫn chặn được bot gửi tự động quá nhanh hoặc điền vào trường ẩn.
+- **Sinh dữ liệu JSON cho Dynamic OG Edge qua script `prebuild`:**
+  - *Lý do:* Tách bước đọc tệp MDX bằng `node:fs` sang `scripts/generate-projects-og.ts` để route `src/app/projects/[slug]/opengraph-image.tsx` chạy ổn định trên Edge Runtime.
 
 ## Thách thức và cách giải quyết
-- **Hiện tượng Flash of Unstyled Theme (FOUC):** Khi tải lại trang ở chế độ Dark, trình duyệt thường chớp nền trắng trước khi React hydrate xong.
-  - *Giải pháp:* Viết một đoạn script inline đồng bộ chèn thẳng vào thẻ `<head>` để đọc `localStorage` và áp dụng class `dark` lên thẻ `<html>` ngay trước khi DOM được vẽ.
-- **Rate Limit trên GitHub API:**
-  - *Giải pháp:* Xây dựng Route Handler `/api/telemetry` kết hợp Incremental Static Regeneration (ISR) với chu kỳ 3600 giây, kèm cơ chế fallback an toàn.
+- **Hiện tượng nháy giao diện (FOUC) khi tải lại trang ở chế độ Tối:**
+  - *Giải pháp:* Chèn inline script đồng bộ (`ThemeScript`) trong `<head>` để đọc `localStorage` trước khi React hydrate, mặc định dùng chế độ Sáng khi chưa có lựa chọn và chỉ bật class `.dark` khi người dùng chọn Tối hoặc Hệ thống đang ở Dark mode.
+- **Kiểm soát tính nhất quán của nội dung Case Study:**
+  - *Giải pháp:* Xây dựng bộ phân tích frontmatter (`src/lib/mdx.ts`), schema Zod (`projectFrontmatterSchema`) và script `scripts/validate-content.ts` bắt buộc đủ 6 phần tiêu chuẩn cho mọi tệp MDX.
 
 ## Kết quả và bài học
-- Hệ thống hoàn thành vượt chỉ tiêu kỹ thuật: First Load JS chỉ 94.1 kB (thấp hơn nhiều so với hạn mức 150 kB).
-- Toàn bộ 16 bài kiểm thử đơn vị đều vượt qua 100%.
-- Bài học rút ra: Thiết kế kiến trúc phân tầng rõ ràng ngay từ đầu giúp việc mở rộng tính năng và bảo trì mã nguồn diễn ra nhanh chóng, hạn chế tối đa lỗi hồi quy.
+- Hoàn thiện hệ thống Portfolio với dữ liệu thực tế đồng bộ 100%, luồng điều hướng 3 tuyến đường rõ ràng, bộ kiểm thử tự động cho tầng validation/crypto/action/SEO và quy trình kiểm tra trình duyệt tự động.
+- **Bài học rút ra:** Việc giữ một nguồn dữ liệu sự thật duy nhất (single source of truth) giữa file cấu hình, MDX và giao diện giúp tránh sai lệch thông tin và giúp quá trình kiểm thử, bảo trì diễn ra nhất quán.

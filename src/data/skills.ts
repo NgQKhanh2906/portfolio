@@ -1,7 +1,11 @@
+export type SkillLevel = "Đã làm dự án" | "Cơ bản" | "Bổ trợ";
+
 export type SkillItem = {
   name: string;
   icon?: string;
   proof?: string;
+  level?: SkillLevel;
+  techSlug?: string;
 };
 
 export type SkillGroup = {
@@ -11,47 +15,156 @@ export type SkillGroup = {
 
 export const skillGroups: SkillGroup[] = [
   {
-    groupName: "Backend",
+    groupName: "Frontend & Sáng tạo nội dung",
     skills: [
-      { name: "Java (OOP, Core Java)", proof: "/projects/backend-services" },
-      { name: "Spring Boot", proof: "/projects/backend-services" },
-      { name: "RESTful API Design", proof: "/projects/backend-services" },
-      { name: "Transaction & Concurrency Control", proof: "/projects/backend-services" },
+      {
+        name: "React",
+        level: "Đã làm dự án",
+        techSlug: "react",
+        proof: "/projects/pokenexus",
+      },
+      {
+        name: "Tailwind CSS",
+        level: "Đã làm dự án",
+        techSlug: "tailwindcss",
+        proof: "/projects/portfolio",
+      },
+      {
+        name: "HTML5 / CSS3",
+        level: "Đã làm dự án",
+        techSlug: "html5",
+        proof: "/projects/pokenexus",
+      },
+      {
+        name: "Adobe Illustrator (Ấn phẩm truyền thông)",
+        level: "Bổ trợ",
+      },
+      {
+        name: "Edit Video (Dựng video truyền thông)",
+        level: "Bổ trợ",
+      },
     ],
   },
   {
-    groupName: "Database",
+    groupName: "Backend & API",
     skills: [
-      { name: "PostgreSQL", proof: "/projects/portfolio" },
-      { name: "MySQL", proof: "/projects/backend-services" },
-      { name: "Drizzle ORM", proof: "/projects/portfolio" },
-      { name: "Redis Caching", proof: "/projects/portfolio" },
+      {
+        name: "Spring Boot",
+        level: "Đã làm dự án",
+        techSlug: "springboot",
+        proof: "/projects/pokenexus",
+      },
+      {
+        name: "Node.js / Express",
+        level: "Đã làm dự án",
+        techSlug: "nodejs",
+      },
+      {
+        name: "Spring Security / JWT",
+        level: "Cơ bản",
+      },
+      {
+        name: "Spring Data JPA / Hibernate",
+        level: "Cơ bản",
+      },
+      {
+        name: "RESTful API Design",
+        level: "Cơ bản",
+        proof: "/projects/pokenexus",
+      },
+    ],
+  },
+  {
+    groupName: "Ngôn ngữ lập trình",
+    skills: [
+      {
+        name: "Java",
+        level: "Đã làm dự án",
+        techSlug: "java",
+        proof: "/projects/pokenexus",
+      },
+      {
+        name: "SQL",
+        level: "Đã làm dự án",
+        proof: "/projects/pokenexus",
+      },
+      {
+        name: "C#",
+        level: "Đã làm dự án",
+      },
+      {
+        name: "JavaScript",
+        level: "Cơ bản",
+        techSlug: "javascript",
+        proof: "/projects/portfolio",
+      },
+      {
+        name: "Python",
+        level: "Cơ bản",
+      },
+      {
+        name: "C / C++",
+        level: "Cơ bản",
+      },
+    ],
+  },
+  {
+    groupName: "Cơ sở dữ liệu",
+    skills: [
+      {
+        name: "MySQL",
+        level: "Đã làm dự án",
+        techSlug: "mysql",
+        proof: "/projects/pokenexus",
+      },
+      {
+        name: "SQL Server",
+        level: "Cơ bản",
+      },
     ],
   },
   {
     groupName: "DevOps & Công cụ",
     skills: [
-      { name: "Git, GitHub (Version Control)" },
-      { name: "Docker (Containerization cơ bản)" },
-      { name: "Postman (API Testing & Docs)" },
-      { name: "Vercel & CI/CD" },
+      {
+        name: "Git & GitHub",
+        level: "Đã làm dự án",
+        techSlug: "git",
+        proof: "/projects/pokenexus",
+      },
+      {
+        name: "Docker / Docker Compose",
+        level: "Đã làm dự án",
+        techSlug: "docker",
+        proof: "/projects/pokenexus",
+      },
+      {
+        name: "Postman",
+        level: "Cơ bản",
+        techSlug: "postman",
+      },
+      {
+        name: "Linux / CLI",
+        level: "Cơ bản",
+      },
     ],
   },
   {
-    groupName: "Frontend & Web cơ bản",
+    groupName: "Ngoại ngữ & Kỹ năng mềm",
     skills: [
-      { name: "HTML5 ngữ nghĩa & Accessibility", proof: "/projects/portfolio" },
-      { name: "CSS, Tailwind CSS Responsive", proof: "/projects/portfolio" },
-      { name: "JavaScript / TypeScript", proof: "/projects/portfolio" },
-      { name: "React, Next.js (App Router)", proof: "/projects/portfolio" },
-    ],
-  },
-  {
-    groupName: "Kỹ năng bổ trợ",
-    skills: [
-      { name: "Đọc hiểu tài liệu kỹ thuật tiếng Anh" },
-      { name: "Tin học văn phòng MOS (Excel, PowerPoint)" },
-      { name: "Viết tài liệu kỹ thuật & Case Study", proof: "/projects/portfolio" },
+      {
+        name: "Làm việc nhóm qua Git (Pull Request, Code Review)",
+        level: "Đã làm dự án",
+        proof: "/projects/portfolio",
+      },
+      {
+        name: "Đọc hiểu tài liệu kỹ thuật tiếng Anh",
+        level: "Bổ trợ",
+      },
+      {
+        name: "Tin học văn phòng MOS (Excel, PowerPoint)",
+        level: "Bổ trợ",
+      },
     ],
   },
 ];

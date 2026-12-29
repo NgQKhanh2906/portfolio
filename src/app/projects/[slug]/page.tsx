@@ -83,7 +83,9 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           {/* Main Article Content */}
           <article className="xl:col-span-8 min-w-0">
             {/* Mobile Table of Contents */}
-            <TableOfContents toc={project.toc} />
+            <div className="xl:hidden">
+              <TableOfContents toc={project.toc} />
+            </div>
 
             {/* Markdown Case Study Body */}
             <MDXContent content={project.content} />

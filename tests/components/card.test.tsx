@@ -14,4 +14,15 @@ describe("Card Component", () => {
     const card = screen.getByTestId("interactive-card");
     expect(card).toHaveClass("cursor-pointer");
   });
+
+  it("supports selected and disabled states", () => {
+    const { rerender } = render(<Card selected data-testid="state-card">Content</Card>);
+    const card = screen.getByTestId("state-card");
+    expect(card).toHaveAttribute("data-state", "selected");
+    expect(card).toHaveClass("border-accent");
+
+    rerender(<Card disabled data-testid="state-card">Content</Card>);
+    expect(card).toHaveAttribute("data-state", "disabled");
+    expect(card).toHaveAttribute("aria-disabled", "true");
+  });
 });

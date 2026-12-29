@@ -11,9 +11,9 @@ export interface GitHubEventItem {
 
 export interface GitHubTelemetryData {
   username: string;
-  totalContributions: number;
-  publicRepos: number;
-  followers: number;
+  totalContributions: number | null;
+  publicRepos: number | null;
+  followers: number | null;
   recentEvents: GitHubEventItem[];
   updatedAt: string;
   isFallback: boolean;
@@ -21,41 +21,27 @@ export interface GitHubTelemetryData {
 
 const FALLBACK_TELEMETRY: GitHubTelemetryData = {
   username: siteConfig.githubUsername || "NgQKhanh2906",
-  totalContributions: 348,
-  publicRepos: 14,
-  followers: 8,
+  totalContributions: null,
+  publicRepos: null,
+  followers: null,
   recentEvents: [
     {
-      id: "ev-1",
+      id: "ev-pokenexus",
       type: "PushEvent",
-      repoName: "portfolio",
-      message: "feat(telemetry): add live telemetry widget and ISR route",
-      createdAt: new Date().toISOString(),
-      url: siteConfig.repoUrl || "https://github.com/NgQKhanh2906/portfolio",
+      repoName: "PokeNexus",
+      message:
+        "Xây dựng ứng dụng tra cứu Pokémon (React, TypeScript, Vite, Spring Boot, MySQL)",
+      createdAt: "2026-10-15T10:00:00.000Z",
+      url: "https://github.com/Nha-Cong-Dong/PokeNexus",
     },
     {
-      id: "ev-2",
+      id: "ev-portfolio",
       type: "PushEvent",
       repoName: "portfolio",
-      message: "feat(command-palette): implement command palette using cmdk",
-      createdAt: new Date(Date.now() - 3600 * 1000 * 4).toISOString(),
+      message:
+        "Chuẩn hóa dữ liệu thực tế và giao diện Clean Editorial cho Portfolio",
+      createdAt: "2026-11-25T09:00:00.000Z",
       url: siteConfig.repoUrl || "https://github.com/NgQKhanh2906/portfolio",
-    },
-    {
-      id: "ev-3",
-      type: "PushEvent",
-      repoName: "portfolio",
-      message: "feat(home): modularize home sections into server components",
-      createdAt: new Date(Date.now() - 3600 * 1000 * 8).toISOString(),
-      url: siteConfig.repoUrl || "https://github.com/NgQKhanh2906/portfolio",
-    },
-    {
-      id: "ev-4",
-      type: "CreateEvent",
-      repoName: "backend-services",
-      message: "init repository for spring boot backend services",
-      createdAt: new Date(Date.now() - 86400 * 1000 * 5).toISOString(),
-      url: `https://github.com/${siteConfig.githubUsername}/backend-services`,
     },
   ],
   updatedAt: new Date().toISOString(),
@@ -108,7 +94,8 @@ export async function getGitHubTelemetry(): Promise<GitHubTelemetryData> {
         const repoShortName = ev.repo.name.split("/")[1] || ev.repo.name;
         let message = "Updated repository";
         if (ev.type === "PushEvent" && ev.payload?.commits?.[0]?.message) {
-          message = ev.payload.commits[0].message.split("\n")[0] || "Code commit";
+          message =
+            ev.payload.commits[0].message.split("\n")[0] || "Code commit";
         } else if (ev.type === "CreateEvent") {
           message = `Created repository branch/tag in ${repoShortName}`;
         }
@@ -124,17 +111,20 @@ export async function getGitHubTelemetry(): Promise<GitHubTelemetryData> {
       });
 
     // Fetch user info for repos and followers
-    const userResponse = await fetch(`https://api.github.com/users/${username}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/vnd.github.v3+json",
-        "User-Agent": "Portfolio-Telemetry-Agent",
+    const userResponse = await fetch(
+      `https://api.github.com/users/${username}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github.v3+json",
+          "User-Agent": "Portfolio-Telemetry-Agent",
+        },
+        next: { revalidate: 3600 },
       },
-      next: { revalidate: 3600 },
-    });
+    );
 
-    let publicRepos = FALLBACK_TELEMETRY.publicRepos;
-    let followers = FALLBACK_TELEMETRY.followers;
+    let publicRepos: number | null = FALLBACK_TELEMETRY.publicRepos;
+    let followers: number | null = FALLBACK_TELEMETRY.followers;
 
     if (userResponse.ok) {
       const userData = (await userResponse.json()) as {
@@ -151,10 +141,11 @@ export async function getGitHubTelemetry(): Promise<GitHubTelemetryData> {
 
     return {
       username,
-      totalContributions: FALLBACK_TELEMETRY.totalContributions,
+      totalContributions: null,
       publicRepos,
       followers,
-      recentEvents: recentEvents.length > 0 ? recentEvents : FALLBACK_TELEMETRY.recentEvents,
+      recentEvents:
+        recentEvents.length > 0 ? recentEvents : FALLBACK_TELEMETRY.recentEvents,
       updatedAt: new Date().toISOString(),
       isFallback: false,
     };

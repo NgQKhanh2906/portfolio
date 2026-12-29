@@ -1,0 +1,64 @@
+---
+title: "PokeNexus"
+slug: "pokenexus"
+summary: "Ứng dụng web tra cứu thông tin, hệ, thuộc tính, lộ trình tiến hóa của Pokémon qua PokeAPI kèm bảng so sánh 2 Pokémon bất kỳ và gợi ý đội hình."
+coverImage: "/images/projects/pokenexus.png"
+year: 2026
+role: "Full-stack Developer"
+teamSize: "Dự án cá nhân (1 người)"
+period: "10/2026"
+tech:
+  - react
+  - typescript
+  - vite
+  - java
+  - springboot
+  - mysql
+  - docker
+  - git
+featured: true
+published: true
+order: 1
+links:
+  demo: "https://pokenexus.pages.dev/"
+  source: "https://github.com/Nha-Cong-Dong/PokeNexus"
+---
+
+## Bối cảnh và bài toán
+Khi tra cứu thông tin Pokémon phục vụ tìm hiểu chỉ số hoặc xây dựng đội hình, người chơi thường phải mở nhiều trang khác nhau: một trang để xem tên, hình ảnh và hệ (Type), một trang khác để xem lộ trình tiến hóa, và tự ghi chú thủ công khi muốn đối chiếu hai Pokémon bất kỳ với nhau.
+
+Bài toán đặt ra là xây dựng một ứng dụng web tập trung mang tên **PokeNexus** — bách khoa Pokémon tích hợp dữ liệu đầy đủ qua PokéAPI, cho phép tra cứu trực quan tên, hình ảnh, hệ, thuộc tính, lộ trình tiến hóa, thiết lập bảng so sánh 2 Pokémon bất kỳ và đề xuất Pokémon phù hợp cho đội hình.
+
+## Mục tiêu và ràng buộc
+- **Mục tiêu chức năng:**
+  - Hiển thị đầy đủ danh sách các loài Pokémon (hỗ trợ dữ liệu từ thế hệ 1 đến thế hệ 9) kèm tên, hình ảnh, hệ, chiều cao, cân nặng, chỉ số thuộc tính và chuỗi tiến hóa.
+  - Xây dựng phân hệ **Tương khắc** để tra cứu nhanh điểm mạnh/yếu giữa các hệ.
+  - Xây dựng phân hệ **So sánh** cho phép chọn 2 Pokémon bất kỳ và đối chiếu trực tiếp từng thuộc tính cạnh nhau.
+  - Xây dựng phân hệ **Xây đội** hỗ trợ gợi ý và sắp xếp Pokémon cho đội hình, cùng bộ chọn khung cảnh **Địa hình** (Đồng cỏ, Rừng rậm, Biển khơi, Núi lửa, Đầm lầy...).
+- **Ràng buộc kỹ thuật:**
+  - Tích hợp dữ liệu từ PokéAPI, đảm bảo thông tin đồng bộ và chính xác theo từng loài.
+  - Giao diện Frontend phát triển bằng React, TypeScript và Vite chú trọng UI/UX rõ ràng, dễ thao tác cho người dùng.
+  - Tầng Backend sử dụng Java Spring Boot kết nối MySQL và đóng gói bằng Docker để dễ triển khai và quản lý mã nguồn trên GitHub.
+
+## Kiến trúc giải pháp
+- **Tầng giao diện (React, TypeScript, Vite):** Chia cấu trúc màn hình thành 5 khu vực chức năng rõ ràng trên thanh điều hướng (`Pokédex`, `Tương khắc`, `So sánh`, `Xây đội`, `Địa hình`), kết hợp thẻ hiển thị trực quan thông tin hệ, chỉ số và khung cảnh địa hình tương ứng.
+- **Tầng thu thập & chuẩn hóa PokéAPI:** Kết nối các endpoint dữ liệu Pokémon, Species và Evolution Chain từ PokéAPI để tổng hợp đầy đủ thuộc tính và cây tiến hóa cho mỗi loài.
+- **Tầng Backend & Dữ liệu (Java Spring Boot, MySQL, Docker):** Tổ chức API phía server với Java Spring Boot, lưu trữ dữ liệu có cấu trúc trên MySQL và đóng gói môi trường qua Docker để đảm bảo đồng nhất giữa phát triển và vận hành.
+
+## Quyết định kỹ thuật và trade-off
+- **Chọn React + TypeScript kết hợp Vite cho Frontend:**
+  - *Lý do:* Vite giúp khởi chạy môi trường phát triển và đóng gói nhanh, trong khi TypeScript giúp kiểm soát chặt chẽ cấu trúc dữ liệu lồng nhau nhiều cấp từ PokéAPI (chỉ số cơ bản, danh sách hệ, nhánh tiến hóa).
+  - *Trade-off:* Cần định nghĩa rõ các interface dữ liệu ngay từ đầu trước khi dựng giao diện, đổi lại giảm đáng kể lỗi thiếu trường dữ liệu khi render các Pokémon khác thế hệ.
+- **Phân tách Frontend tĩnh và Backend Java Spring Boot + MySQL:**
+  - *Lý do:* Phiên bản giao diện tra cứu có thể phân phối nhanh qua `pokenexus.pages.dev` cho trải nghiệm mượt mà, đồng thời tầng Backend Spring Boot + MySQL đảm nhận xử lý và lưu trữ nghiệp vụ liên quan đến đội hình.
+
+## Thách thức và cách giải quyết
+- **Dữ liệu Pokémon trên PokéAPI phân tán ở nhiều endpoint khác nhau:**
+  - *Hiện tượng:* Thông tin cơ bản (ảnh, chiều cao, cân nặng, chỉ số), mô tả loài và chuỗi tiến hóa không nằm trong một payload duy nhất.
+  - *Giải pháp:* Tổ chức lớp tổng hợp và chuẩn hóa dữ liệu trước khi đưa vào state hiển thị, giúp màn hình chi tiết, bảng so sánh 2 Pokémon và lộ trình tiến hóa dùng chung một mô hình dữ liệu thống nhất.
+- **Trình bày nhiều nhóm thông tin trên cùng giao diện nhưng vẫn dễ nhìn:**
+  - *Giải pháp:* Thiết kế phân cấp thị giác rõ ràng với thẻ nhân vật nổi bật bên cạnh vùng giới thiệu, bộ lọc địa hình dạng thanh chọn trực quan và tách riêng chức năng so sánh để người dùng không bị quá tải thông tin.
+
+## Kết quả và bài học
+- Hoàn thiện ứng dụng **PokeNexus** tích hợp đầy đủ thông tin Pokémon qua PokéAPI cùng các chức năng tra cứu Pokédex, xem hệ/thuộc tính/tiến hóa, bảng so sánh 2 Pokémon bất kỳ và gợi ý đội hình, chạy bản demo công khai tại `pokenexus.pages.dev`.
+- **Bài học rút ra:** Rèn luyện kỹ năng đọc hiểu và chuẩn hóa API bên thứ ba, thiết kế UI/UX thân thiện bằng React + TypeScript + Vite và tổ chức quy trình làm việc Full-stack kết hợp Java Spring Boot, MySQL và Docker.

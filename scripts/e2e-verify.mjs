@@ -521,11 +521,50 @@ async function createPageController() {
     await fetch(`http://${HOST}:${CDP_PORT}/json/close/${target.id}`).catch(() => {});
   }
 
+  async function assertNoHorizontalOverflow(routeLabel) {
+    const metrics = await evalJs(`(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth
+    }))()`);
+    assert.ok(
+      metrics && metrics.scrollWidth <= metrics.innerWidth,
+      `Horizontal overflow on ${routeLabel}: scrollWidth=${metrics?.scrollWidth} > innerWidth=${metrics?.innerWidth}`,
+    );
+  }
+
+  async function assertImageLoaded(selector, expectedSrcPart, routeLabel) {
+    const exists = await evalJs(`(() => {
+      const img = document.querySelector(${JSON.stringify(selector)});
+      if (!img) return false;
+      img.scrollIntoView({ block: "center", inline: "center" });
+      return true;
+    })()`);
+    assert.ok(exists, `Image ${selector} not found on ${routeLabel}`);
+
+    const loaded = await waitForCondition(
+      () =>
+        evalJs(`(() => {
+          const img = document.querySelector(${JSON.stringify(selector)});
+          if (!img) return null;
+          const src = img.currentSrc || img.getAttribute("src") || "";
+          const srcOk = src.includes(${JSON.stringify(expectedSrcPart)});
+          return img.complete && img.naturalWidth > 0 && srcOk
+            ? { naturalWidth: img.naturalWidth, src }
+            : null;
+        })()`),
+      `image ${selector} (${expectedSrcPart}) loaded on ${routeLabel}`,
+      8000,
+    );
+    assert.ok(loaded, `Image ${selector} did not load on ${routeLabel}`);
+  }
+
   return {
     cdp,
     evalJs,
     goto,
     assertCleanRuntime,
+    assertNoHorizontalOverflow,
+    assertImageLoaded,
     pressKey,
     clickSelector,
     clickButtonByText,
@@ -543,65 +582,104 @@ async function runViewportSuite(viewportName, viewportConfig) {
   try {
     await page.setViewport(viewportConfig);
 
-    // 1. Route checks (HTTP 200, 0 console/runtime/network errors)
+    // 1. Route checks (HTTP 200, no horizontal overflow, real images, 0 console/runtime/network errors)
     const validRoutes = [
       "/",
       "/projects",
+      "/projects/pokenexus",
       "/projects/portfolio",
-      "/projects/backend-services",
       "/contact",
     ];
     for (const route of validRoutes) {
       await page.goto(route, { allowStatus: 200 });
       const hasMain = await page.evalJs(`Boolean(document.querySelector("#main-content"))`);
       assert.ok(hasMain, `#main-content missing on ${route}`);
+      await page.assertNoHorizontalOverflow(route);
+
+      if (route === "/") {
+        await page.assertImageLoaded('img[alt="Nguyễn Quốc Khánh"]', "avatar.jpg", route);
+        await page.assertImageLoaded('img[alt="PokeNexus"]', "pokenexus.png", route);
+      } else if (route === "/projects") {
+        await page.assertImageLoaded('img[alt="PokeNexus"]', "pokenexus.png", route);
+      }
+
       await page.assertCleanRuntime(route);
-      log(`[PASS] ${viewportName} GET ${route} -> 200, clean runtime`);
+      log(`[PASS] ${viewportName} GET ${route} -> 200, no overflow, clean runtime`);
     }
 
-    // 2. Custom 404 check
+    // 2. Custom 404 check + horizontal overflow + Interactive Terminal & Mini-Game tab toggle
     await page.goto("/khong-ton-tai-404", { allowStatus: 404 });
     const has404Text = await page.evalJs(
       `document.body.innerText.includes("404 / NOT FOUND") && document.body.innerText.includes("Không tìm thấy trang")`,
     );
     assert.ok(has404Text, `Custom 404 text missing on ${viewportName}`);
-    await page.assertCleanRuntime("/khong-ton-tai-404", { allowed404Path: "/khong-ton-tai-404" });
-    log(`[PASS] ${viewportName} GET /khong-ton-tai-404 -> 404 custom page`);
+    await page.assertNoHorizontalOverflow("/khong-ton-tai-404");
 
-    // 3. SkipLink + Navigation + Theme Toggle on '/'
+    await page.fillInput("#terminal-command-input", "whoami");
+    await page.clickSelector('#panel-terminal button[type="submit"]');
+    const hasWhoamiOutput = await waitForCondition(
+      () => page.evalJs(`document.querySelector("#panel-terminal")?.innerText.includes("Nguyễn Quốc Khánh (NgKhnh)")`),
+      "404 terminal whoami output",
+    );
+    assert.ok(hasWhoamiOutput);
+
+    await page.clickButtonByText("projects", true);
+    const hasProjectsOutput = await waitForCondition(
+      () => page.evalJs(`document.querySelector("#panel-terminal")?.innerText.includes("PokeNexus")`),
+      "404 terminal projects output",
+    );
+    assert.ok(hasProjectsOutput);
+
+    await page.clickSelector("#tab-game");
+    const gameTabActive = await waitForCondition(
+      () =>
+        page.evalJs(`(() => {
+          const tab = document.querySelector("#tab-game");
+          const panel = document.querySelector("#panel-game");
+          const canvas = panel?.querySelector("canvas");
+          return tab?.getAttribute("aria-selected") === "true" && panel && !panel.hasAttribute("hidden") && Boolean(canvas);
+        })()`),
+      "404 Bug Dodge mini-game tab active",
+    );
+    assert.ok(gameTabActive);
+    await page.assertNoHorizontalOverflow("/khong-ton-tai-404#game");
+    await page.assertCleanRuntime("/khong-ton-tai-404", { allowed404Path: "/khong-ton-tai-404" });
+    log(`[PASS] ${viewportName} GET /khong-ton-tai-404 -> 404, interactive terminal & mini-game, clean runtime`);
+
+    // 3. Fresh-load Light theme + SkipLink on FIRST Tab + Theme Toggle persistence + Navigation
     await page.goto("/", { allowStatus: 200 });
-    let focusedHref = null;
-    const tabTrace = [];
-    for (let step = 1; step <= 3; step += 1) {
-      await page.pressKey("Tab", "Tab", 9);
-      const activeInfo = await page.evalJs(`(() => {
-        const el = document.activeElement;
-        return el ? { tag: el.tagName, href: el.getAttribute("href"), ariaLabel: el.getAttribute("aria-label") } : null;
-      })()`);
-      tabTrace.push(activeInfo);
-      if (activeInfo?.href === "#main-content") {
-        focusedHref = activeInfo.href;
-        break;
-      }
-    }
+    await page.evalJs(`window.localStorage.clear()`);
+    await page.goto("/", { allowStatus: 200 });
+
+    const freshIsDark = await page.evalJs(`document.documentElement.classList.contains("dark")`);
+    assert.equal(freshIsDark, false, `Expected default Light theme on fresh load (${viewportName})`);
+
+    await page.pressKey("Tab", "Tab", 9);
+    const firstTabInfo = await page.evalJs(`(() => {
+      const el = document.activeElement;
+      return el ? { tag: el.tagName, href: el.getAttribute("href"), ariaLabel: el.getAttribute("aria-label") } : null;
+    })()`);
     assert.equal(
-      focusedHref,
+      firstTabInfo?.href,
       "#main-content",
-      `Expected SkipLink focus on ${viewportName} (trace=${JSON.stringify(tabTrace)})`,
+      `Expected SkipLink focus on FIRST Tab press on ${viewportName} (got=${JSON.stringify(firstTabInfo)})`,
     );
     await page.pressKey("Enter", "Enter", 13);
     const currentHash = await page.evalJs(`window.location.hash`);
     assert.equal(currentHash, "#main-content", `Expected hash #main-content after SkipLink Enter`);
-    log(`[PASS] ${viewportName} SkipLink keyboard flow (tabs=${tabTrace.length})`);
+    log(`[PASS] ${viewportName} Fresh Light theme + SkipLink focused on 1st Tab`);
 
-    // Theme Toggle
-    const beforeDark = await page.evalJs(`document.documentElement.classList.contains("dark")`);
+    // Theme Toggle -> Dark + Persist across reload
     await page.clickSelector('button[aria-label*="Chuyển sang giao diện"]');
     const afterDark = await page.evalJs(`document.documentElement.classList.contains("dark")`);
-    assert.equal(afterDark, !beforeDark, `Theme toggle did not flip dark class on ${viewportName}`);
+    assert.equal(afterDark, true, `Theme toggle did not switch to dark class on ${viewportName}`);
     const savedTheme = await page.evalJs(`window.localStorage.getItem("theme")`);
-    assert.equal(savedTheme, afterDark ? "dark" : "light", `Theme not persisted in localStorage`);
-    log(`[PASS] ${viewportName} ThemeToggle toggles dark class & localStorage`);
+    assert.equal(savedTheme, "dark", `Theme not persisted in localStorage`);
+
+    await page.goto("/", { allowStatus: 200 });
+    const persistedDark = await page.evalJs(`document.documentElement.classList.contains("dark")`);
+    assert.equal(persistedDark, true, `Dark theme did not persist after reload on ${viewportName}`);
+    log(`[PASS] ${viewportName} ThemeToggle switches to .dark & persists`);
 
     // Navigation links
     if (viewportConfig.mobile) {
@@ -653,44 +731,71 @@ async function runViewportSuite(viewportName, viewportConfig) {
     );
     log(`[PASS] ${viewportName} Command Palette search & navigation`);
 
-    // 5. Projects filter & Case Study detail (/projects -> /projects/portfolio)
+    // 5. Projects AND filter logic + Case Study detail (/projects -> /projects/pokenexus & /projects/portfolio)
     await page.goto("/projects", { allowStatus: 200 });
+    const initialProjectsText = await page.evalJs(`document.body.innerText`);
+    assert.ok(initialProjectsText.includes("2 / 2 dự án"), "Expected initial 2 / 2 dự án");
+
+    await page.clickButtonByText("Java", true);
+    await waitForCondition(
+      () => page.evalJs(`window.location.search.includes("tech=java")`),
+      "URL updated with ?tech=java",
+    );
+    const javaFilteredText = await page.evalJs(`document.body.innerText`);
+    assert.ok(javaFilteredText.includes("1 / 2 dự án"), "Expected 1 / 2 dự án after Java filter");
+    assert.ok(javaFilteredText.includes("PokeNexus"), "Expected PokeNexus visible under Java filter");
+    assert.ok(
+      !javaFilteredText.includes("Portfolio Web Application"),
+      "Expected Portfolio Web Application hidden under Java filter",
+    );
+
     await page.clickButtonByText("Next.js", true);
     await waitForCondition(
-      () => page.evalJs(`window.location.search.includes("tech=nextjs")`),
-      "URL updated with ?tech=nextjs",
+      () =>
+        page.evalJs(
+          `window.location.search.includes("java") && window.location.search.includes("nextjs")`,
+        ),
+      "URL updated with Java + Next.js",
     );
-    const filteredText = await page.evalJs(`document.body.innerText`);
-    assert.ok(filteredText.includes("Portfolio Web Application"));
-    assert.ok(!filteredText.includes("Hệ thống Quản lý Bán hàng & Dịch vụ Backend"));
+    const emptyFilteredText = await page.evalJs(`document.body.innerText`);
+    assert.ok(
+      emptyFilteredText.includes("Không tìm thấy dự án phù hợp"),
+      "Expected EmptyState when combining Java + Next.js",
+    );
 
-    await page.clickButtonByText("Xóa bộ lọc", false);
+    await page.clickButtonByText("Xóa bộ lọc", true);
     await waitForCondition(
       () => page.evalJs(`window.location.search === ""`),
       "URL search cleared",
     );
+    const restoredText = await page.evalJs(`document.body.innerText`);
+    assert.ok(restoredText.includes("2 / 2 dự án"), "Expected 2 / 2 dự án restored after clear");
+    assert.ok(restoredText.includes("PokeNexus"));
+    assert.ok(restoredText.includes("Portfolio Web Application"));
 
-    await page.goto("/projects/portfolio", { allowStatus: 200 });
-    const caseStudyCheck = await page.evalJs(`(() => {
-      const h2s = Array.from(document.querySelectorAll("article h2")).map((el) => (el.textContent || "").trim());
-      return h2s;
-    })()`);
-    for (const expectedHeading of REQUIRED_CASE_STUDY_HEADINGS) {
-      assert.ok(
-        caseStudyCheck.some((h) => h.includes(expectedHeading)),
-        `Missing Case Study heading "${expectedHeading}" on ${viewportName}`,
-      );
-    }
+    for (const slug of ["pokenexus", "portfolio"]) {
+      await page.goto(`/projects/${slug}`, { allowStatus: 200 });
+      const caseStudyCheck = await page.evalJs(`(() => {
+        const h2s = Array.from(document.querySelectorAll("article h2")).map((el) => (el.textContent || "").trim());
+        return h2s;
+      })()`);
+      for (const expectedHeading of REQUIRED_CASE_STUDY_HEADINGS) {
+        assert.ok(
+          caseStudyCheck.some((h) => h.includes(expectedHeading)),
+          `Missing Case Study heading "${expectedHeading}" on /projects/${slug} (${viewportName})`,
+        );
+      }
 
-    if (viewportConfig.mobile) {
-      const mobileTocOk = await page.evalJs(`Boolean(Array.from(document.querySelectorAll("button")).find((b) => (b.textContent || "").includes("Mục lục bài viết")))`);
-      assert.ok(mobileTocOk, "Mobile TOC toggle button missing");
-    } else {
-      const desktopTocOk = await page.evalJs(`Boolean(document.querySelector('nav[aria-label="Mục lục bài viết"]'))`);
-      assert.ok(desktopTocOk, "Desktop sticky TOC nav missing");
+      if (viewportConfig.mobile) {
+        const mobileTocOk = await page.evalJs(`Boolean(Array.from(document.querySelectorAll("button")).find((b) => (b.textContent || "").includes("Mục lục bài viết")))`);
+        assert.ok(mobileTocOk, `Mobile TOC toggle button missing on /projects/${slug}`);
+      } else {
+        const desktopTocOk = await page.evalJs(`Boolean(document.querySelector('nav[aria-label="Mục lục bài viết"]'))`);
+        assert.ok(desktopTocOk, `Desktop sticky TOC nav missing on /projects/${slug}`);
+      }
+      await page.assertCleanRuntime(`/projects/${slug}`);
     }
-    await page.assertCleanRuntime("/projects/portfolio");
-    log(`[PASS] ${viewportName} Projects filter + Case Study headings & TOC`);
+    log(`[PASS] ${viewportName} Projects AND filter + Case Study headings & TOC`);
 
     // 6. Contact form validation + delayed anti-bot submission
     const contactLoadStart = Date.now();
@@ -739,8 +844,8 @@ async function runHttpSeoAndSecurityChecks() {
   const sitemapRes = await fetch(`${BASE_URL}/sitemap.xml`);
   assert.equal(sitemapRes.status, 200, "GET /sitemap.xml must return 200");
   const sitemapXml = await sitemapRes.text();
+  assert.ok(sitemapXml.includes("/projects/pokenexus"), "sitemap.xml missing /projects/pokenexus");
   assert.ok(sitemapXml.includes("/projects/portfolio"), "sitemap.xml missing /projects/portfolio");
-  assert.ok(sitemapXml.includes("/projects/backend-services"), "sitemap.xml missing /projects/backend-services");
   assert.ok(sitemapXml.includes("/contact"), "sitemap.xml missing /contact");
   assert.ok(!sitemapXml.includes("/lab"), "sitemap.xml must not contain /lab");
   assert.ok(!sitemapXml.includes("/guestbook"), "sitemap.xml must not contain /guestbook");
@@ -755,7 +860,11 @@ async function runHttpSeoAndSecurityChecks() {
   log("[PASS] GET /robots.txt -> 200, valid rules");
 
   // 3. Open Graph images
-  for (const ogPath of ["/opengraph-image", "/projects/portfolio/opengraph-image"]) {
+  for (const ogPath of [
+    "/opengraph-image",
+    "/projects/pokenexus/opengraph-image",
+    "/projects/portfolio/opengraph-image",
+  ]) {
     const ogRes = await fetch(`${BASE_URL}${ogPath}`);
     assert.equal(ogRes.status, 200, `GET ${ogPath} must return 200`);
     const contentType = ogRes.headers.get("content-type") ?? "";

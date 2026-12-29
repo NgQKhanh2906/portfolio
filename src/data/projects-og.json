@@ -1,10 +1,27 @@
 [
   {
+    "slug": "pokenexus",
+    "title": "PokeNexus",
+    "year": 2026,
+    "role": "Full-stack Developer",
+    "summary": "Ứng dụng web tra cứu thông tin, hệ, thuộc tính, lộ trình tiến hóa của Pokémon qua PokeAPI kèm bảng so sánh 2 Pokémon bất kỳ và gợi ý đội hình.",
+    "tech": [
+      "react",
+      "typescript",
+      "vite",
+      "java",
+      "springboot",
+      "mysql",
+      "docker",
+      "git"
+    ]
+  },
+  {
     "slug": "portfolio",
     "title": "Portfolio Web Application",
     "year": 2026,
     "role": "Full-stack Developer",
-    "summary": "Portfolio cá nhân full-stack chuẩn Engineering Notebook với Next.js 14, Drizzle ORM, Supabase và đo lường hiệu năng thực tế.",
+    "summary": "Portfolio cá nhân theo phong cách Clean Editorial với Next.js 14 App Router, TypeScript, Tailwind CSS, Case Study MDX, biểu mẫu liên hệ chống spam và Dynamic OG Edge.",
     "tech": [
       "nextjs",
       "react",
@@ -14,21 +31,6 @@
       "drizzle",
       "redis",
       "vercel"
-    ]
-  },
-  {
-    "slug": "backend-services",
-    "title": "Hệ thống Quản lý Bán hàng & Dịch vụ Backend",
-    "year": 2025,
-    "role": "Backend Developer",
-    "summary": "Hệ thống backend tích hợp xử lý đơn hàng, điều phối nhiệm vụ và quản trị dữ liệu xây dựng bằng Java, Spring Boot, MySQL và kiểm thử tự động với Postman.",
-    "tech": [
-      "java",
-      "springboot",
-      "mysql",
-      "docker",
-      "git",
-      "postman"
     ]
   }
 ]

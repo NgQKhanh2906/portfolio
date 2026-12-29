@@ -23,7 +23,7 @@ type FieldName = "name" | "email" | "subject" | "message";
 type FieldErrors = Partial<Record<FieldName, string>>;
 
 const inputBaseClass =
-  "w-full rounded-lg border border-border bg-surface-2/60 px-3.5 py-2.5 text-sm text-text placeholder:text-subtle transition-colors min-h-[44px] focus:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-60";
+  "w-full rounded-md border border-border bg-bg px-3.5 py-2.5 text-sm text-text placeholder:text-subtle transition-all duration-fast min-h-[44px] hover:border-border-strong focus:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50";
 
 export function ContactForm({ formToken }: ContactFormProps) {
   const [name, setName] = useState("");
@@ -160,21 +160,23 @@ export function ContactForm({ formToken }: ContactFormProps) {
   }
 
   return (
-    <Card className="p-6 sm:p-8 flex flex-col justify-between">
-      <div>
-        <div className="mb-6 flex items-center justify-between gap-3 border-b border-border pb-4">
-          <div>
-            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-              01 / MESSAGE_FORM
-            </p>
-            <h2 className="mt-1 text-xl sm:text-2xl font-bold tracking-tight text-text">
-              Gửi tin nhắn trực tiếp
-            </h2>
-          </div>
-          <span className="hidden sm:inline-flex items-center rounded-sm border border-border bg-surface-2 px-2.5 py-1 font-mono text-[11px] text-muted">
-            Phản hồi &lt; 48h
-          </span>
+    <Card className="p-0 overflow-hidden flex flex-col justify-between">
+      <div className="bg-surface-2/40 px-6 sm:px-8 py-5 flex items-center justify-between gap-3 border-b border-border">
+        <div>
+          <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-accent">
+            <span className="h-px w-4 bg-accent shrink-0" aria-hidden="true" />
+            <span>01 / MESSAGE_FORM</span>
+          </p>
+          <h2 className="mt-1.5 font-display text-xl sm:text-2xl font-bold tracking-tight text-text">
+            Gửi tin nhắn trực tiếp
+          </h2>
         </div>
+        <span className="hidden sm:inline-flex items-center rounded-sm border border-border bg-surface px-2.5 py-1 font-mono text-[11px] text-muted">
+          Phản hồi &lt; 48h
+        </span>
+      </div>
+
+      <div className="p-6 sm:p-8">
 
         {successMessage ? (
           <div

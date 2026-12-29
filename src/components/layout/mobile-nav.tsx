@@ -70,9 +70,9 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
               type="button"
               onClick={onClose}
               aria-label="Đóng menu"
-              className="flex h-10 w-10 items-center justify-center rounded-md text-muted hover:text-text hover:bg-surface-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-border text-muted hover:text-text hover:bg-surface-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <X className="h-5 w-5" />
+              <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 

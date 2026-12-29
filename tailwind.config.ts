@@ -38,6 +38,18 @@ const config: Config = {
           fg: "var(--color-accent-fg)",
           soft: "var(--color-accent-soft)",
         },
+        warm: {
+          DEFAULT: "var(--color-warm)",
+          soft: "var(--color-warm-soft)",
+        },
+        canopy: {
+          bg: "var(--color-canopy-bg)",
+          surface: "var(--color-canopy-surface)",
+          border: "var(--color-canopy-border)",
+          text: "var(--color-canopy-text)",
+          muted: "var(--color-canopy-muted)",
+          accent: "var(--color-canopy-accent)",
+        },
         focus: "var(--color-focus)",
         status: {
           success: "var(--color-success)",
@@ -51,6 +63,7 @@ const config: Config = {
         },
       },
       fontFamily: {
+        display: ["var(--font-display)", "var(--font-sans)", "system-ui", "sans-serif"],
         sans: ["var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],
         mono: ["var(--font-mono)", "JetBrains Mono", "monospace"],
       },
@@ -65,6 +78,9 @@ const config: Config = {
         fast: "var(--duration-fast)",
         base: "var(--duration-base)",
         slow: "var(--duration-slow)",
+      },
+      transitionTimingFunction: {
+        organic: "var(--ease-organic)",
       },
     },
   },

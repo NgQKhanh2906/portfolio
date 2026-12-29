@@ -1,291 +1,334 @@
-import React from "react";
+"use client";
+
+import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Download, Sparkles, Terminal } from "lucide-react";
+import {
+  ArrowUpRight,
+  AtSign,
+  Briefcase,
+  Download,
+  Facebook,
+  Github,
+  Linkedin,
+  Mail,
+  MapPin,
+} from "lucide-react";
 import { siteConfig } from "@/data/site-config";
 import { Container } from "@/components/layout/container";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+const CORE_TECHS = [
+  { slug: "java", label: "Java" },
+  { slug: "springboot", label: "Spring Boot" },
+  { slug: "react", label: "React" },
+  { slug: "typescript", label: "TypeScript" },
+  { slug: "mysql", label: "MySQL" },
+  { slug: "tailwindcss", label: "Tailwind CSS" },
+  { slug: "docker", label: "Docker" },
+] as const;
+
+type HeroSceneId = "fullstack" | "frontend" | "backend" | "creative";
+
+interface HeroScene {
+  id: HeroSceneId;
+  label: string;
+  speaker: string;
+  description: string;
+  calloutTop: string;
+  calloutBottom: string;
+}
+
+const HERO_SCENES: readonly HeroScene[] = [
+  {
+    id: "fullstack",
+    label: "Full-stack Lab",
+    speaker: "Khánh · Full-stack Mode",
+    description: siteConfig.tagline,
+    calloutTop: "PTIT Năm 3 · Hà Nội",
+    calloutBottom: "2 Dự án Live",
+  },
+  {
+    id: "frontend",
+    label: "Frontend Craft",
+    speaker: "Khánh · Frontend Mode",
+    description:
+      "Chú trọng giao diện React, TypeScript & Tailwind CSS phản hồi nhanh, chuẩn WCAG 2.1 AA, đầy đủ 7 trạng thái tương tác và giữ dung lượng tải trang gọn nhẹ.",
+    calloutTop: "React · TypeScript",
+    calloutBottom: "UI 7 Trạng thái",
+  },
+  {
+    id: "backend",
+    label: "Backend Java",
+    speaker: "Khánh · Backend Mode",
+    description:
+      "Xây dựng nền tảng REST API sạch với Java Spring Boot, Node.js / Express, MySQL, kiểm thử luồng dữ liệu tự động và chống bot bằng Honeypot + HMAC.",
+    calloutTop: "Spring Boot · MySQL",
+    calloutBottom: "REST API & Security",
+  },
+  {
+    id: "creative",
+    label: "Creative Media",
+    speaker: "Khánh · Creative Mode",
+    description:
+      "Kết hợp tư duy kỹ thuật với thiết kế ấn phẩm Adobe Illustrator và dựng video truyền thông giúp sản phẩm vừa chạy ổn định vừa truyền tải câu chuyện hấp dẫn.",
+    calloutTop: "Adobe Illustrator",
+    calloutBottom: "Dựng video truyền thông",
+  },
+];
 
 export function Hero() {
-  const techStack = [
-    { name: "Next.js", short: "N" },
-    { name: "React", short: "Re" },
-    { name: "TypeScript", short: "TS" },
-    { name: "Tailwind", short: "TW" },
-    { name: "PostgreSQL", short: "PG" },
-    { name: "Node.js", short: "No" },
-    { name: "Git", short: "Git" },
-  ];
+  const [activeSceneId, setActiveSceneId] = useState<HeroSceneId>("fullstack");
+  const workModesText = siteConfig.workModes.join(" / ");
+  const activeScene =
+    HERO_SCENES.find((scene) => scene.id === activeSceneId) ?? HERO_SCENES[0]!;
 
   return (
-    <section className="relative flex min-h-[calc(100vh-4rem)] flex-col justify-center overflow-hidden py-12 md:py-20 hero-grid-pattern">
-      {/* Background Ambient Glow */}
+    <section className="skyline-hero-bg relative overflow-hidden border-b border-border py-8 sm:py-10 lg:py-12 lg:min-h-[calc(100vh-4rem)] lg:flex lg:items-center">
+      {/* Subtle static dot grid (no flying ambient particles per user choice) */}
       <div
-        className="pointer-events-none absolute -top-24 right-0 h-[450px] w-[450px] rounded-full bg-accent/15 blur-[120px] -z-10"
         aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute -bottom-24 -left-24 h-[350px] w-[350px] rounded-full bg-accent/10 blur-[100px] -z-10"
-        aria-hidden="true"
+        className="hero-grid-pattern pointer-events-none absolute inset-0 opacity-[0.14]"
       />
 
-      <Container>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Left Column: Introduction & Call to Actions */}
+      <Container className="relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Left Column: Title + Frosted Glass Interactive Greeting Dialog */}
           <div className="lg:col-span-7 flex flex-col items-start">
-            {/* Pill Badge */}
-            <div className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent-soft px-3.5 py-1 text-xs font-mono font-medium text-accent mb-6 shadow-xs">
-              <span className="flex h-2 w-2 shrink-0 aspect-square rounded-full bg-accent animate-pulse" />
-              <span>I&apos;M A WEB DEVELOPER</span>
-            </div>
+            {siteConfig.openToWork && (
+              <div
+                style={{ "--enter-delay": "0ms" } as React.CSSProperties}
+                className="animate-enter glass-surface inline-flex items-center gap-2 rounded-full border border-border px-3.5 py-1.5 text-[11px] sm:text-xs font-mono font-medium text-accent leading-snug shadow-xs"
+              >
+                <span
+                  className="h-2 w-2 shrink-0 aspect-square rounded-full bg-warm"
+                  aria-hidden="true"
+                />
+                <span>{siteConfig.openToWorkLabel}</span>
+              </div>
+            )}
 
-            {/* Greeting & Main Titles */}
-            <h1 className="text-4xl font-extrabold tracking-tight text-text sm:text-5xl md:text-6xl text-balance leading-[1.1]">
-              Xin chào, mình là{" "}
-              <span className="text-accent underline decoration-accent/30 underline-offset-8">
-                {siteConfig.name}
-              </span>
+            <h1
+              style={{ "--enter-delay": "60ms" } as React.CSSProperties}
+              className="animate-enter mt-4 font-display text-4xl font-extrabold tracking-[-0.035em] text-text sm:text-5xl lg:text-[3.5rem] leading-[1.05] text-balance"
+            >
+              {siteConfig.name}
             </h1>
 
-            <h2 className="mt-4 text-2xl font-bold tracking-tight text-text sm:text-3xl md:text-4xl text-balance">
-              Mình xây dựng sản phẩm chất lượng cao cho Web.
-            </h2>
-
-            {/* Tagline */}
-            <p className="mt-4 text-base sm:text-lg text-muted max-w-xl text-pretty leading-relaxed">
-              {siteConfig.tagline}
+            <p
+              style={{ "--enter-delay": "110ms" } as React.CSSProperties}
+              className="animate-enter mt-2.5 text-base sm:text-xl font-bold text-accent text-balance"
+            >
+              {siteConfig.role} — Frontend React / Tailwind CSS &amp; Backend Java Spring Boot, MySQL
             </p>
 
-            {/* CTA Buttons */}
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
-              <Link href="/projects">
-                <Button
-                  size="lg"
-                  iconRight={<ArrowUpRight className="h-4 w-4 shrink-0 aspect-square" />}
-                  className="rounded-xl shadow-md hover:shadow-accent/25 transition-all duration-base font-semibold"
+            {/* PokeNexus-inspired Frosted Glass Dialog Card */}
+            <div
+              key={activeScene.id}
+              className="animate-pop glass-surface mt-5 w-full rounded-[22px] border border-border p-5 sm:p-6 shadow-[0_18px_40px_-20px_rgba(37,99,235,0.22)]"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span className="inline-flex items-center rounded-full bg-canopy-bg px-3 py-1 font-mono text-[11px] font-bold text-canopy-text whitespace-nowrap">
+                  {activeScene.speaker}
+                </span>
+                <ul
+                  aria-label="Thông tin tổng quan"
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs font-mono text-muted"
                 >
-                  Xem dự án
-                </Button>
-              </Link>
+                  <li className="inline-flex items-center gap-1">
+                    <MapPin className="h-3.5 w-3.5 text-warm shrink-0" aria-hidden="true" />
+                    <span>{siteConfig.location}</span>
+                  </li>
+                  <li className="inline-flex items-center gap-1">
+                    <Briefcase className="h-3.5 w-3.5 text-accent shrink-0" aria-hidden="true" />
+                    <span>{workModesText}</span>
+                  </li>
+                  <li className="inline-flex items-center gap-1">
+                    <AtSign className="h-3.5 w-3.5 text-accent shrink-0" aria-hidden="true" />
+                    <span>{siteConfig.shortName}</span>
+                  </li>
+                </ul>
+              </div>
 
-              <a href={siteConfig.resumePath} download={siteConfig.resumeFileName}>
-                <Button
-                  variant="secondary"
-                  size="lg"
-                  iconLeft={<Download className="h-4 w-4 shrink-0 aspect-square" />}
-                  className="rounded-xl border-border hover:border-accent hover:text-accent transition-all duration-base"
+              <p className="text-sm sm:text-base text-text max-w-[60ch] leading-relaxed text-pretty">
+                {activeScene.description}
+              </p>
+
+              {/* Primary CTA Buttons */}
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/projects"
+                  className="group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-accent-fg shadow-sm transition-all duration-fast hover:bg-accent-hover hover:-translate-y-[1px] hover:shadow-md active:translate-y-[1px] active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                 >
-                  Tải CV (PDF)
-                </Button>
-              </a>
+                  <span>Xem dự án</span>
+                  <ArrowUpRight
+                    className="h-4 w-4 shrink-0 transition-transform duration-fast group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+
+                <a
+                  href={siteConfig.resumePath}
+                  download={siteConfig.resumeFileName}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-border-strong bg-surface px-6 py-2.5 text-sm font-semibold text-text transition-all duration-fast hover:border-accent hover:bg-accent-soft hover:text-accent hover:-translate-y-[1px] active:translate-y-[1px] active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                >
+                  <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Tải CV (PDF)</span>
+                </a>
+              </div>
             </div>
 
-            {/* Technologies I Work With */}
-            <div className="mt-10 pt-6 border-t border-border/70 w-full max-w-lg">
-              <span className="font-mono text-[11px] font-semibold text-muted uppercase tracking-wider block mb-3">
-                Công nghệ thực chiến
-              </span>
-              <div className="flex flex-wrap items-center gap-2">
-                {techStack.map((tech) => (
-                  <div
-                    key={tech.name}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-mono font-medium text-text hover:border-accent hover:text-accent hover:bg-surface-2 transition-all duration-fast cursor-default shadow-xs"
-                  >
-                    <span className="flex h-4 w-4 shrink-0 aspect-square items-center justify-center rounded bg-accent/15 text-[10px] font-bold text-accent">
-                      {tech.short}
-                    </span>
-                    <span>{tech.name}</span>
-                  </div>
-                ))}
+            {/* Direct Social & Email Links */}
+            <nav
+              aria-label="Liên kết hồ sơ trực tiếp"
+              style={{ "--enter-delay": "220ms" } as React.CSSProperties}
+              className="animate-enter mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1"
+            >
+              <a
+                href={siteConfig.social.github}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="GitHub của Nguyễn Quốc Khánh"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-xs sm:text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-accent active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
+              >
+                <Github className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>GitHub</span>
+              </a>
+              <a
+                href={siteConfig.social.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="LinkedIn của Nguyễn Quốc Khánh"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-xs sm:text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-accent active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
+              >
+                <Linkedin className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>LinkedIn</span>
+              </a>
+              <a
+                href={siteConfig.social.facebook}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Facebook của Nguyễn Quốc Khánh"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-xs sm:text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-accent active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
+              >
+                <Facebook className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Facebook</span>
+              </a>
+              <a
+                href={`mailto:${siteConfig.email}`}
+                aria-label={`Gửi email đến ${siteConfig.email}`}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-xs sm:text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-accent active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
+              >
+                <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Email</span>
+              </a>
+            </nav>
+          </div>
+
+          {/* Right Column: Floating Frosted Portrait Frame + 2 Non-Overlapping Callout Pills */}
+          <div
+            style={{ "--enter-delay": "120ms" } as React.CSSProperties}
+            className="animate-enter lg:col-span-5 flex flex-col items-center lg:items-end"
+          >
+            <div className="relative w-full max-w-[290px] sm:max-w-[340px] lg:max-w-[375px] pt-4 pb-6 px-3">
+              {/* Top-left floating callout */}
+              <div
+                key={`top-${activeScene.id}`}
+                className="animate-chip glass-surface absolute top-0 left-0 z-20 rounded-xl border border-border-strong px-3 py-1.5 text-xs font-bold text-accent shadow-sm"
+              >
+                {activeScene.calloutTop}
               </div>
+
+              {/* Bottom-right floating warm callout (clear below caption) */}
+              <div
+                key={`bot-${activeScene.id}`}
+                className="animate-chip absolute bottom-0 right-0 z-20 rounded-xl bg-canopy-accent px-3 py-1.5 text-xs font-bold text-[#10203A] shadow-sm"
+              >
+                {activeScene.calloutBottom}
+              </div>
+
+              {/* Floating Portrait Card */}
+              <div className="animate-float glass-surface relative rounded-[26px] border border-border p-2.5 shadow-[0_20px_44px_-18px_rgba(37,99,235,0.28)]">
+                <div className="relative aspect-[5/4] w-full overflow-hidden rounded-[18px] bg-surface-2">
+                  <Image
+                    src={siteConfig.avatarPath}
+                    alt={siteConfig.name}
+                    width={460}
+                    height={368}
+                    priority
+                    sizes="(max-width: 640px) 290px, (max-width: 1024px) 340px, 375px"
+                    className="h-full w-full object-cover transition-transform duration-500 ease-organic hover:scale-[1.03]"
+                  />
+                </div>
+                <div className="flex items-center gap-2 px-1.5 pt-2.5 pb-0.5 font-mono text-[11px] text-muted">
+                  <span>PTIT · 2024–2029</span>
+                  <span aria-hidden="true" className="opacity-50">
+                    ·
+                  </span>
+                  <span className="font-semibold text-accent">@{siteConfig.shortName}</span>
+                </div>
+              </div>
+
+              {/* Ground shadow synced with float animation */}
+              <div
+                aria-hidden="true"
+                className="animate-float-shadow mx-auto mt-3 h-2.5 w-48 rounded-full bg-accent"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Frosted Glass Bar: Scene Switcher + Core Stack Chips */}
+        <div
+          style={{ "--enter-delay": "260ms" } as React.CSSProperties}
+          className="animate-enter glass-surface mt-8 rounded-[20px] border border-border p-4 sm:p-5 flex flex-col gap-3.5 shadow-xs"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <p className="font-mono text-[11px] font-bold text-accent uppercase tracking-[0.08em] shrink-0">
+              Chọn góc nhìn năng lực
+            </p>
+            <div
+              role="group"
+              aria-label="Chuyển đổi góc nhìn giới thiệu"
+              className="flex flex-wrap items-center gap-2"
+            >
+              {HERO_SCENES.map((scene) => {
+                const isActive = scene.id === activeSceneId;
+                return (
+                  <button
+                    key={scene.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    data-state={isActive ? "selected" : "default"}
+                    onClick={() => setActiveSceneId(scene.id)}
+                    className={cn(
+                      "inline-flex min-h-[40px] sm:min-h-[34px] items-center rounded-full border px-3.5 py-1 text-xs font-bold transition-all duration-fast active:translate-y-[1px] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2",
+                      isActive
+                        ? "border-canopy-accent bg-canopy-accent text-[#10203A] shadow-xs"
+                        : "border-border-strong bg-surface text-text hover:border-accent hover:text-accent hover:-translate-y-[1px]",
+                    )}
+                  >
+                    {scene.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Right Column: Studio Portrait Representation & Floating Code Card */}
-          <div className="lg:col-span-5 relative flex flex-col items-center lg:items-end justify-center">
-            {/* Background Soft Neon Violet Circular Halo */}
-            <div
-              className="pointer-events-none absolute -top-12 -right-8 h-[380px] w-[380px] rounded-full bg-accent/20 blur-[110px] -z-10"
-              aria-hidden="true"
-            />
-            <div
-              className="pointer-events-none absolute -bottom-8 -left-6 h-[300px] w-[300px] rounded-full bg-accent/15 blur-[90px] -z-10"
-              aria-hidden="true"
-            />
-
-            <div className="relative w-full max-w-md flex flex-col gap-5">
-              {/* Studio Portrait representation / avatar */}
-              <div className="w-full flex items-center justify-between gap-4 rounded-2xl border border-border/80 bg-surface/85 p-4 sm:p-5 backdrop-blur-md shadow-lg transition-all duration-base hover:border-accent">
-                <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                  {/* Studio Portrait Frame */}
-                  <div className="relative">
-                    <div
-                      className="pointer-events-none absolute -inset-1.5 rounded-full bg-accent/40 blur-md -z-10"
-                      aria-hidden="true"
-                    />
-                    <div className="relative h-14 w-14 shrink-0 aspect-square rounded-full border-2 border-accent/60 overflow-hidden bg-gradient-to-b from-accent/20 via-surface-2 to-surface shadow-md flex items-center justify-center">
-                      <svg
-                        viewBox="0 0 120 120"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-full w-full object-cover"
-                        aria-label="Ảnh đại diện phong cách studio của Nguyễn Quốc Khánh"
-                        role="img"
-                      >
-                        <defs>
-                          <linearGradient id="avatar-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stopColor="var(--color-surface-2)" />
-                            <stop offset="100%" stopColor="var(--color-surface)" />
-                          </linearGradient>
-                          <linearGradient id="neon-rim" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stopColor="var(--color-accent)" stopOpacity="0.85" />
-                            <stop offset="100%" stopColor="var(--color-accent)" stopOpacity="0.25" />
-                          </linearGradient>
-                          <radialGradient id="studio-light" cx="60%" cy="30%" r="70%">
-                            <stop offset="0%" stopColor="var(--color-accent)" stopOpacity="0.35" />
-                            <stop offset="100%" stopColor="transparent" />
-                          </radialGradient>
-                        </defs>
-
-                        {/* Background & Studio Ambient Lighting */}
-                        <rect width="120" height="120" fill="url(#avatar-bg)" />
-                        <circle cx="70" cy="40" r="50" fill="url(#studio-light)" />
-
-                        {/* Shoulders / Torso with studio rim light */}
-                        <path
-                          d="M20 120 C20 95, 36 82, 60 82 C84 82, 100 95, 100 120 Z"
-                          fill="currentColor"
-                          className="text-surface-2"
-                        />
-                        <path
-                          d="M22 120 C22 97, 37 84, 60 84 C83 84, 98 97, 98 120"
-                          stroke="url(#neon-rim)"
-                          strokeWidth="2"
-                        />
-
-                        {/* Head / Face */}
-                        <ellipse cx="60" cy="52" rx="20" ry="24" fill="currentColor" className="text-border" />
-
-                        {/* Hair with studio gradient */}
-                        <path
-                          d="M38 48 C38 32, 48 24, 60 24 C72 24, 82 32, 82 48 C80 44, 74 38, 60 38 C46 38, 40 44, 38 48 Z"
-                          fill="currentColor"
-                          className="text-text"
-                        />
-
-                        {/* Studio Rim Light on head */}
-                        <path
-                          d="M40 50 C40 33, 49 26, 60 26 C71 26, 80 33, 80 50"
-                          stroke="url(#neon-rim)"
-                          strokeWidth="2.5"
-                          strokeLinecap="round"
-                        />
-
-                        {/* Minimalist Glasses with Neon Accent */}
-                        <rect x="46" y="48" width="11" height="8" rx="2" stroke="var(--color-accent)" strokeWidth="1.5" fill="none" />
-                        <rect x="63" y="48" width="11" height="8" rx="2" stroke="var(--color-accent)" strokeWidth="1.5" fill="none" />
-                        <line x1="57" y1="52" x2="63" y2="52" stroke="var(--color-accent)" strokeWidth="1.5" />
-                      </svg>
-                    </div>
-                    <span
-                      className="absolute bottom-0 right-0 h-3.5 w-3.5 shrink-0 aspect-square rounded-full bg-status-success ring-2 ring-surface"
-                      title="Sẵn sàng nhận dự án"
-                    />
-                  </div>
-
-                  {/* Developer Identity Details */}
-                  <div className="flex flex-col min-w-0 gap-0.5">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-sm font-bold text-text truncate">
-                        {siteConfig.name}
-                      </span>
-                      <span className="inline-flex items-center rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-mono font-medium text-accent shrink-0">
-                        {siteConfig.shortName}
-                      </span>
-                    </div>
-                    <span className="text-xs font-mono text-accent">
-                      {siteConfig.role}
-                    </span>
-                    <span className="text-[11px] text-muted truncate">
-                      {siteConfig.location}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="hidden sm:flex shrink-0 flex-col items-end text-right font-mono text-[10px] pl-4 border-l border-border/60">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-status-success/15 px-2.5 py-1 text-[10px] font-bold text-status-success border border-status-success/30">
-                    <span className="h-1.5 w-1.5 shrink-0 aspect-square rounded-full bg-status-success animate-pulse" />
-                    ONLINE
-                  </span>
-                  <span className="mt-1 text-muted text-[10px]">{siteConfig.timezone}</span>
-                </div>
-              </div>
-
-              {/* Floating Interactive Code Card */}
-              <div className="w-full rounded-2xl border border-border bg-surface/90 backdrop-blur-md shadow-2xl overflow-hidden card-interactive animate-float">
-                {/* Card Window Header */}
-                <div className="flex items-center justify-between border-b border-border bg-surface-2/60 px-4 py-3">
-                  <div className="flex items-center gap-2">
-                    <Terminal className="h-4 w-4 shrink-0 aspect-square text-accent" />
-                    <span className="font-mono text-xs font-semibold text-text">
-                      developer.config.ts
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 shrink-0 aspect-square rounded-full bg-status-danger/70" />
-                    <span className="h-2.5 w-2.5 shrink-0 aspect-square rounded-full bg-status-warning/70" />
-                    <span className="h-2.5 w-2.5 shrink-0 aspect-square rounded-full bg-status-success/70" />
-                  </div>
-                </div>
-
-                {/* Code Snippet Content */}
-                <div className="p-5 font-mono text-xs leading-relaxed overflow-x-auto selection:bg-accent/30 selection:text-accent">
-                  <p className="text-muted">
-                    <span className="text-accent font-semibold">const</span>{" "}
-                    <span className="text-text font-bold">developer</span> = &#123;
-                  </p>
-                  <div className="pl-4 space-y-1 my-1">
-                    <p>
-                      <span className="text-muted">name:</span>{" "}
-                      <span className="text-accent font-medium">&quot;{siteConfig.name}&quot;</span>,
-                    </p>
-                    <p>
-                      <span className="text-muted">role:</span>{" "}
-                      <span className="text-accent font-medium">&quot;{siteConfig.role}&quot;</span>,
-                    </p>
-                    <p>
-                      <span className="text-muted">skills:</span> [
-                    </p>
-                    <p className="pl-4 text-accent">
-                      &quot;Next.js&quot;, &quot;React&quot;, &quot;TypeScript&quot;,
-                    </p>
-                    <p className="pl-4 text-accent">
-                      &quot;Tailwind CSS&quot;, &quot;PostgreSQL&quot;
-                    </p>
-                    <p className="text-muted">],</p>
-                    <p>
-                      <span className="text-muted">architecture:</span>{" "}
-                      <span className="text-accent font-medium">&quot;Clean & Type-safe&quot;</span>,
-                    </p>
-                    <p>
-                      <span className="text-muted">openToWork:</span>{" "}
-                      <span className="text-status-success font-semibold">true</span>,
-                    </p>
-                  </div>
-                  <p className="text-muted">&#125;;</p>
-                </div>
-
-                {/* Card Footer Status */}
-                <div className="flex items-center justify-between border-t border-border bg-surface-2/40 px-4 py-2.5 text-[11px] font-mono text-muted">
-                  <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 shrink-0 aspect-square rounded-full bg-status-success" />
-                    <span className="text-text font-medium">Ready for opportunities</span>
-                  </div>
-                  <div className="flex items-center gap-1 text-accent">
-                    <Sparkles className="h-3 w-3 shrink-0 aspect-square" />
-                    <span>TypeScript Strict</span>
-                  </div>
-                </div>
-              </div>
+          <div className="pt-3 border-t border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <p className="font-mono text-[11px] font-semibold text-muted uppercase tracking-[0.1em] shrink-0">
+              Công nghệ trọng tâm
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              {CORE_TECHS.map((tech) => (
+                <Link
+                  key={tech.slug}
+                  href={`/projects?tech=${tech.slug}`}
+                  className="inline-flex min-h-[44px] sm:min-h-[34px] items-center rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-mono font-medium text-text transition-all duration-fast hover:border-accent hover:bg-accent-soft hover:text-accent hover:-translate-y-[1px] active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
+                >
+                  {tech.label}
+                </Link>
+              ))}
             </div>
           </div>
         </div>
