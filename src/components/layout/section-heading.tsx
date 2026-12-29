@@ -6,6 +6,8 @@ export interface SectionHeadingProps extends React.HTMLAttributes<HTMLDivElement
   title: string;
   description?: string;
   align?: "left" | "center";
+  tone?: "default" | "canopy";
+  action?: React.ReactNode;
 }
 
 export function SectionHeading({
@@ -14,28 +16,61 @@ export function SectionHeading({
   title,
   description,
   align = "left",
+  tone = "default",
+  action,
   ...props
 }: SectionHeadingProps) {
+  const isCentered = align === "center";
+  const isCanopy = tone === "canopy";
+
   return (
     <div
       className={cn(
-        "mb-8 md:mb-12",
-        align === "center" && "text-center",
+        "mb-8 md:mb-10 flex flex-col gap-4",
+        !isCentered && action && "sm:flex-row sm:items-end sm:justify-between",
+        isCentered && "items-center text-center",
         className,
       )}
       {...props}
     >
-      <div className="font-mono text-xs font-semibold uppercase tracking-wider text-accent mb-2">
-        {monoLabel}
+      <div className={cn(isCentered && "flex flex-col items-center")}>
+        <div
+          className={cn(
+            "inline-flex items-center gap-2.5 font-mono text-xs font-semibold uppercase tracking-[0.1em] mb-2.5",
+            isCanopy ? "text-canopy-accent" : "text-accent",
+            isCentered && "justify-center",
+          )}
+        >
+          <span
+            className={cn(
+              "h-0.5 w-6 rounded-full shrink-0",
+              isCanopy ? "bg-canopy-accent" : "bg-accent",
+            )}
+            aria-hidden="true"
+          />
+          <span>{monoLabel}</span>
+        </div>
+        <h2
+          className={cn(
+            "font-display text-2xl font-extrabold tracking-[-0.025em] sm:text-3xl md:text-[2.375rem] leading-[1.12] text-balance",
+            isCanopy ? "text-canopy-text" : "text-text",
+          )}
+        >
+          {title}
+        </h2>
+        {description && (
+          <p
+            className={cn(
+              "mt-2.5 text-sm sm:text-base max-w-2xl leading-relaxed text-pretty",
+              isCanopy ? "text-canopy-muted" : "text-muted",
+            )}
+          >
+            {description}
+          </p>
+        )}
       </div>
-      <h2 className="text-2xl font-bold tracking-tight text-text sm:text-3xl md:text-4xl text-balance">
-        {title}
-      </h2>
-      {description && (
-        <p className="mt-2 text-sm text-muted sm:text-base max-w-2xl text-pretty">
-          {description}
-        </p>
-      )}
+
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }

@@ -13,32 +13,34 @@ describe("ProjectHeader Component", () => {
   });
 
   const sampleProject: ProjectFrontmatter = {
-    title: "TaskFlow Project",
-    slug: "taskflow",
-    summary: "A collaborative Kanban board web app.",
-    coverImage: "/images/taskflow.png",
-    year: 2025,
-    role: "Lead Frontend",
-    teamSize: "3 người",
-    period: "3 tháng",
-    tech: ["react", "typescript", "tailwind"],
-    featured: false,
+    title: "PokeNexus",
+    slug: "pokenexus",
+    summary: "Ứng dụng web tra cứu thông tin và xây dựng đội hình Pokémon.",
+    coverImage: "/images/projects/pokenexus.png",
+    year: 2026,
+    role: "Full-stack Developer",
+    teamSize: "Dự án cá nhân (1 người)",
+    period: "10/2026",
+    tech: ["react", "typescript", "tailwindcss"],
+    featured: true,
     published: true,
-    order: 2,
+    order: 1,
     links: {
-      demo: "https://demo.example.com",
-      source: "https://github.com/example/taskflow",
+      demo: "https://pokenexus.pages.dev/",
+      source: "https://github.com/Nha-Cong-Dong/PokeNexus",
     },
   };
 
   it("renders all header meta info properly", async () => {
     render(<ProjectHeader project={sampleProject} />);
-    expect(screen.getByText("TaskFlow Project")).toBeInTheDocument();
-    expect(screen.getByText("A collaborative Kanban board web app.")).toBeInTheDocument();
-    expect(screen.getByText("2025")).toBeInTheDocument();
-    expect(screen.getByText("Lead Frontend")).toBeInTheDocument();
-    expect(screen.getByText("3 người")).toBeInTheDocument();
-    expect(screen.getByText("3 tháng")).toBeInTheDocument();
+    expect(screen.getByText("PokeNexus")).toBeInTheDocument();
+    expect(
+      screen.getByText("Ứng dụng web tra cứu thông tin và xây dựng đội hình Pokémon."),
+    ).toBeInTheDocument();
+    expect(screen.getByText("2026")).toBeInTheDocument();
+    expect(screen.getByText("Full-stack Developer")).toBeInTheDocument();
+    expect(screen.getByText("Dự án cá nhân (1 người)")).toBeInTheDocument();
+    expect(screen.getByText("10/2026")).toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getByText(/50 lượt xem/i)).toBeInTheDocument();
@@ -49,11 +51,11 @@ describe("ProjectHeader Component", () => {
     render(<ProjectHeader project={sampleProject} />);
     expect(screen.getByRole("link", { name: /mã nguồn/i })).toHaveAttribute(
       "href",
-      "https://github.com/example/taskflow",
+      "https://github.com/Nha-Cong-Dong/PokeNexus",
     );
     expect(screen.getByRole("link", { name: /trải nghiệm/i })).toHaveAttribute(
       "href",
-      "https://demo.example.com",
+      "https://pokenexus.pages.dev/",
     );
 
     await waitFor(() => {

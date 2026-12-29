@@ -1,129 +1,67 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, FolderGit2 } from "lucide-react";
+import { getAllProjects } from "@/lib/mdx";
 import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/layout/section-heading";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { BrowserMockup } from "@/components/ui/browser-mockup";
-import { ProjectMockupViewport } from "@/components/projects/project-card";
+import { ProjectCard } from "@/components/projects/project-card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Reveal } from "@/components/ui/reveal";
 
-export function FeaturedProjects() {
+export async function FeaturedProjects() {
+  const allProjects = await getAllProjects();
+  const featuredProjects = allProjects.filter((p) => p.frontmatter.featured);
+  const displayedProjects =
+    featuredProjects.length > 0 ? featuredProjects : allProjects.slice(0, 2);
+
   return (
-    <section id="projects" className="py-16 md:py-24 border-t border-border bg-surface/30">
+    <section
+      id="projects"
+      className="skyline-projects-bg py-20 md:py-28 border-y border-border"
+    >
       <Container>
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between mb-8 md:mb-12">
+        <Reveal>
           <SectionHeading
             monoLabel="03 / PROJECTS"
             title="Dự án tiêu biểu"
-            description="Các sản phẩm phần mềm có kiến trúc, mã nguồn và đo lường thực tế."
-            className="mb-0"
+            description="Các sản phẩm phần mềm được xây dựng thực tế với phân tích kiến trúc và mã nguồn công khai."
+            action={
+              <Link
+                href="/projects"
+                className="group inline-flex min-h-[44px] items-center gap-2 self-start rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-text transition-all duration-fast hover:border-accent hover:bg-accent-soft hover:text-accent hover:-translate-y-[1px] active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
+              >
+                <span>Xem tất cả dự án</span>
+                <ArrowRight
+                  className="h-4 w-4 shrink-0 transition-transform duration-fast group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+            }
           />
-          <Link href="/projects" className="mt-4 sm:mt-0">
-            <Button variant="ghost" size="sm" iconRight={<ArrowRight className="h-4 w-4" />}>
-              Xem tất cả dự án
-            </Button>
-          </Link>
-        </div>
 
-        <div className="grid gap-6 md:grid-cols-2">
-          {/* Portfolio Case Study Card */}
-          <Card
-            interactive
-            className="group flex flex-col justify-between transition-all duration-300 hover:scale-[1.02] hover:border-accent hover:shadow-xl hover:shadow-accent/20"
-          >
-            <div>
-              {/* BrowserMockup with Dark Editor Preview & Telemetry */}
-              <div className="relative mb-4">
-                <BrowserMockup
-                  url="nqkhanh.dev"
-                  className="w-full transition-all duration-300 group-hover:border-accent/60"
+          {displayedProjects.length === 0 ? (
+            <EmptyState
+              icon={<FolderGit2 className="h-6 w-6" aria-hidden="true" />}
+              title="Chưa có dự án tiêu biểu"
+              description="Danh sách dự án đang được cập nhật."
+            />
+          ) : (
+            <div className="grid gap-6 md:grid-cols-2">
+              {displayedProjects.map((project, index) => (
+                <div
+                  key={project.slug}
+                  className={
+                    index % 2 === 0
+                      ? "island-card md:-rotate-[0.6deg]"
+                      : "island-card md:rotate-[0.6deg]"
+                  }
                 >
-                  <ProjectMockupViewport slug="portfolio" title="Portfolio Web Application" />
-                </BrowserMockup>
-                <span className="absolute top-11 right-2.5 z-10 pointer-events-none">
-                  <Badge variant="accent" className="text-[10px] py-0.5 shadow-sm">
-                    Tiêu biểu
-                  </Badge>
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between mb-2">
-                <Badge variant="accent">2026</Badge>
-                <span className="text-xs font-mono text-muted">Full-stack</span>
-              </div>
-              <h3 className="text-lg font-bold text-text mb-2 group-hover:text-accent transition-colors">
-                <Link href="/projects/portfolio">Portfolio Web Application</Link>
-              </h3>
-              <p className="text-sm text-muted line-clamp-2">
-                Portfolio full-stack có database PostgreSQL, xác thực GitHub OAuth, rate limit và đo lường hiệu năng.
-              </p>
+                  <ProjectCard project={project.frontmatter} />
+                </div>
+              ))}
             </div>
-            <div className="mt-4 pt-4 border-t border-border flex items-center justify-between">
-              <div className="flex flex-wrap gap-1.5">
-                <Badge variant="neutral">Next.js</Badge>
-                <Badge variant="neutral">Drizzle</Badge>
-                <Badge variant="neutral">PostgreSQL</Badge>
-              </div>
-              <Link
-                href="/projects/portfolio"
-                className="text-xs font-semibold text-accent hover:underline flex items-center gap-1"
-              >
-                Chi tiết
-                <ArrowRight className="h-3 w-3" />
-              </Link>
-            </div>
-          </Card>
-
-          {/* Backend Services Project Card */}
-          <Card
-            interactive
-            className="group flex flex-col justify-between transition-all duration-300 hover:scale-[1.02] hover:border-accent hover:shadow-xl hover:shadow-accent/20"
-          >
-            <div>
-              <div className="relative mb-4">
-                <BrowserMockup
-                  url="api.nqkhanh.dev"
-                  className="w-full transition-all duration-300 group-hover:border-accent/60"
-                >
-                  <ProjectMockupViewport slug="backend-services" title="Hệ thống Quản lý Bán hàng & Dịch vụ" />
-                </BrowserMockup>
-                <span className="absolute top-11 right-2.5 z-10 pointer-events-none">
-                  <Badge variant="accent" className="text-[10px] py-0.5 shadow-sm">
-                    Tiêu biểu
-                  </Badge>
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between mb-2">
-                <Badge variant="neutral">2025</Badge>
-                <span className="text-xs font-mono text-muted">Backend System</span>
-              </div>
-              <h3 className="text-lg font-bold text-text mb-2 group-hover:text-accent transition-colors">
-                <Link href="/projects/backend-services">Hệ thống Quản lý Bán hàng & Dịch vụ</Link>
-              </h3>
-              <p className="text-sm text-muted line-clamp-2">
-                Hệ sinh thái backend xử lý đơn hàng, giao dịch ACID và điều phối quy trình xây dựng bằng Java, Spring Boot và MySQL.
-              </p>
-            </div>
-            <div className="mt-4 pt-4 border-t border-border flex items-center justify-between">
-              <div className="flex flex-wrap gap-1.5">
-                <Badge variant="neutral">Java</Badge>
-                <Badge variant="neutral">Spring Boot</Badge>
-                <Badge variant="neutral">MySQL</Badge>
-                <Badge variant="neutral">Docker</Badge>
-              </div>
-              <Link
-                href="/projects/backend-services"
-                className="text-xs font-semibold text-accent hover:underline flex items-center gap-1"
-              >
-                Chi tiết
-                <ArrowRight className="h-3 w-3" />
-              </Link>
-            </div>
-          </Card>
-        </div>
+          )}
+        </Reveal>
       </Container>
     </section>
   );

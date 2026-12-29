@@ -7,8 +7,8 @@ test.describe("SEO Metadata, Open Graph Images, and HTTP Security Headers", () =
     const sitemapRes = await request.get("/sitemap.xml");
     expect(sitemapRes.status()).toBe(200);
     const sitemapBody = await sitemapRes.text();
+    expect(sitemapBody).toContain("/projects/pokenexus");
     expect(sitemapBody).toContain("/projects/portfolio");
-    expect(sitemapBody).toContain("/projects/backend-services");
     expect(sitemapBody).toContain("/contact");
     expect(sitemapBody).not.toContain("/lab");
     expect(sitemapBody).not.toContain("/guestbook");
@@ -23,7 +23,11 @@ test.describe("SEO Metadata, Open Graph Images, and HTTP Security Headers", () =
   test("renders dynamic Open Graph PNG images for home and project detail", async ({
     request,
   }) => {
-    for (const path of ["/opengraph-image", "/projects/portfolio/opengraph-image"]) {
+    for (const path of [
+      "/opengraph-image",
+      "/projects/pokenexus/opengraph-image",
+      "/projects/portfolio/opengraph-image",
+    ]) {
       const res = await request.get(path);
       expect(res.status(), `Expected 200 for ${path}`).toBe(200);
       const contentType = res.headers()["content-type"] ?? "";

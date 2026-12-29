@@ -100,9 +100,14 @@ describe("SEO Routes (sitemap.ts & robots.ts)", () => {
     expect(paths).toContain("/");
     expect(paths).toContain("/projects");
     expect(paths).toContain("/contact");
+    expect(paths).toContain("/projects/pokenexus");
     expect(paths).toContain("/projects/portfolio");
-    expect(paths).toContain("/projects/backend-services");
 
+    const projectPaths = paths.filter((p) => p.startsWith("/projects/"));
+    expect(projectPaths).toEqual([
+      "/projects/pokenexus",
+      "/projects/portfolio",
+    ]);
     expect(paths).not.toContain("/lab");
     expect(paths).not.toContain("/guestbook");
 
@@ -159,7 +164,6 @@ describe("OG Image Font & Metadata Configuration", () => {
     expect(projectOgAlt).toContain(siteConfig.name);
 
     const slugs = projectsOgData.map((item) => item.slug);
-    expect(slugs).toContain("portfolio");
-    expect(slugs).toContain("backend-services");
+    expect(slugs).toEqual(["pokenexus", "portfolio"]);
   });
 });

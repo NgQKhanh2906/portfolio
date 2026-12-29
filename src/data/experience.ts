@@ -13,8 +13,8 @@ export const experienceTimeline: TimelineEntry[] = [
     title: "Học bổng Khuyến khích Học tập",
     organization: "Học viện Công nghệ Bưu chính Viễn thông (PTIT)",
     highlights: [
-      "Đạt thành tích học tập xuất sắc trong năm nhất đại học ngành Công nghệ Thông tin",
-      "Rèn luyện tư duy thuật toán, cấu trúc dữ liệu và lập trình hướng đối tượng (OOP) vững chắc",
+      "Đạt Học bổng Khuyến khích Học tập năm nhất đại học ngành Công nghệ Thông tin",
+      "Rèn luyện nền tảng thuật toán, cấu trúc dữ liệu và lập trình hướng đối tượng (OOP)",
     ],
   },
   {
@@ -23,18 +23,18 @@ export const experienceTimeline: TimelineEntry[] = [
     title: "Chứng chỉ Tin học Văn phòng Quốc tế MOS",
     organization: "Certiport",
     highlights: [
-      "Chứng chỉ chuyên môn Microsoft Office Specialist (MOS) nội dung Excel và PowerPoint",
-      "Thành thạo kỹ năng xử lý bảng tính, trực quan hóa số liệu và trình bày tài liệu kỹ thuật",
+      "Chứng chỉ Microsoft Office Specialist (MOS) nội dung Excel và PowerPoint",
+      "Thành thạo xử lý bảng tính, trực quan hóa số liệu và chuẩn bị tài liệu trình bày",
     ],
   },
   {
     type: "education",
     period: "2024 - 2029",
-    title: "Kỹ sư Công nghệ Thông tin",
+    title: "Sinh viên năm 3 ngành Công nghệ Thông tin",
     organization: "Học viện Công nghệ Bưu chính Viễn thông (PTIT)",
     highlights: [
-      "Chương trình đào tạo Kỹ sư Công nghệ Thông tin chính quy",
-      "Định hướng chuyên sâu: Lập trình Backend với Java & Spring Boot, Quản trị CSDL và Kiến trúc dịch vụ Web",
+      "Theo học chương trình đào tạo chính quy ngành Công nghệ Thông tin (khóa 2024 - 2029)",
+      "Định hướng Web & Full-stack Developer với thế mạnh Frontend (React, Tailwind CSS) và nền tảng Backend (Java Spring Boot, Node.js/Express, MySQL)",
     ],
   },
 ];

@@ -46,7 +46,20 @@ describe("Button Component", () => {
     render(<Button disabled onClick={handleClick}>Disabled Action</Button>);
     const button = screen.getByRole("button");
     expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("data-state", "disabled");
     fireEvent.click(button);
     expect(handleClick).not.toHaveBeenCalled();
+  });
+
+  it("supports selected (toggled) state with aria-pressed and selected styling", () => {
+    const { rerender } = render(<Button selected={false}>Filter</Button>);
+    const btn = screen.getByRole("button", { name: "Filter" });
+    expect(btn).toHaveAttribute("aria-pressed", "false");
+    expect(btn).toHaveAttribute("data-state", "default");
+
+    rerender(<Button selected>Filter</Button>);
+    expect(btn).toHaveAttribute("aria-pressed", "true");
+    expect(btn).toHaveAttribute("data-state", "selected");
+    expect(btn).toHaveClass("bg-accent-soft");
   });
 });

@@ -23,13 +23,13 @@ export default async function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#0B0B0C",
+          backgroundColor: "#0E0F11",
           color: "#F4F4F6",
           padding: "56px",
           fontFamily: "Segoe UI",
         }}
       >
-        {/* Inner Engineering Notebook Frame */}
+        {/* Inner Clean Editorial Frame */}
         <div
           style={{
             width: "100%",
@@ -37,8 +37,8 @@ export default async function OpenGraphImage() {
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
-            backgroundColor: "#111019",
-            border: "1px solid #27272B",
+            backgroundColor: "#16181C",
+            border: "1px solid #272A30",
             borderRadius: "20px",
             padding: "48px 52px",
           }}
@@ -87,8 +87,8 @@ export default async function OpenGraphImage() {
                 alignItems: "center",
                 padding: "8px 18px",
                 borderRadius: "9999px",
-                backgroundColor: "#0B0B0C",
-                border: "1px solid #27272B",
+                backgroundColor: "#0E0F11",
+                border: "1px solid #272A30",
                 fontSize: "18px",
                 color: "#A1A1AA",
               }}
@@ -123,7 +123,7 @@ export default async function OpenGraphImage() {
                 display: "flex",
                 fontSize: "30px",
                 fontWeight: 700,
-                color: "#8B5CF6",
+                color: "#2DD4A3",
               }}
             >
               {siteConfig.role}
@@ -148,7 +148,7 @@ export default async function OpenGraphImage() {
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              borderTop: "1px solid #27272B",
+              borderTop: "1px solid #272A30",
               paddingTop: "24px",
               width: "100%",
             }}
@@ -160,28 +160,24 @@ export default async function OpenGraphImage() {
                 gap: "12px",
               }}
             >
-              {[
-                "Next.js",
-                "TypeScript",
-                "Java",
-                "Spring Boot",
-                "PostgreSQL",
-              ].map((item) => (
-                <div
-                  key={item}
-                  style={{
-                    display: "flex",
-                    padding: "6px 14px",
-                    borderRadius: "8px",
-                    backgroundColor: "#0B0B0C",
-                    border: "1px solid #27272B",
-                    fontSize: "16px",
-                    color: "#D4D4D8",
-                  }}
-                >
-                  {item}
-                </div>
-              ))}
+              {["React", "TypeScript", "Java", "Spring Boot", "MySQL"].map(
+                (item) => (
+                  <div
+                    key={item}
+                    style={{
+                      display: "flex",
+                      padding: "6px 14px",
+                      borderRadius: "8px",
+                      backgroundColor: "#0E0F11",
+                      border: "1px solid #272A30",
+                      fontSize: "16px",
+                      color: "#F4F4F6",
+                    }}
+                  >
+                    {item}
+                  </div>
+                ),
+              )}
             </div>
 
             <div

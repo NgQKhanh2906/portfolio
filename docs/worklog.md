@@ -106,3 +106,41 @@ Khu vực này dùng để ghi lại các giải pháp kỹ thuật cụ thể k
   - `npm run build`: Thành công (exit code 0). Shared First Load JS: `87.2 kB`; `/`: `107 kB`; `/_not-found`: `87.4 kB`; `/projects`: `108 kB`; `/projects/[slug]` (`/projects/portfolio`, `/projects/backend-services`): `103 kB`; `/contact`: `122 kB` (toàn bộ route đều dưới ngưỡng 150 kB).
   - `npm run test:e2e:cdp`: 29/29 kiểm tra pass 100% trên Desktop (`1280x720`), Mobile (`390x844`), HTTP SEO (`/sitemap.xml`, `/robots.txt`), Dynamic OG PNG (`/opengraph-image` 50,102 bytes, `/projects/portfolio/opengraph-image` 46,636 bytes) và Security Headers (`CSP`, `HSTS`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, không có `X-Powered-By`), với 0 lỗi console, 0 runtime exception và 0 HTTP >= 400 ngoài ý muốn.
   - **Ghi chú Accessibility nhỏ phát hiện khi test E2E:** Trên trang chủ, `ScrollProgress` đặt trước `SkipLink` trong DOM của `src/app/layout.tsx` nên thao tác phím `Tab` chạm nút cuộn trang trước khi tới `SkipLink` ở lượt `Tab` thứ 2; có thể đảo thứ tự `<SkipLink />` lên trước `<ScrollProgress />` ở bản tinh chỉnh sau.
+
+### Ghi chú Kỹ thuật ngày 25/11/2026 (Đợt 2 - Tái thiết kế Anti-Slop & Đồng bộ Dữ liệu Thật):
+- **Đồng bộ Dữ liệu Thật (`docs/profile-intake.md`):**
+  - Xóa `content/projects/backend-services.mdx` và bỏ toàn bộ thông tin giả/cũ (`backend-services`, GitHub OAuth cũ, số liệu giả).
+  - Bổ sung Case Study `content/projects/pokenexus.mdx` (6/6 heading chuẩn) kèm ảnh thật `public/images/projects/pokenexus.png` và ảnh chân dung thật `public/images/avatar.jpg`.
+  - Cập nhật `src/data/{site-config,profile,skills,experience}.ts`, `src/lib/constants.ts` (thêm `vite`), `src/lib/github.ts` (`PokeNexus` fallback, kiểu `number | null` thay cho số liệu giả).
+- **Tái thiết kế Anti-Slop & Honest Affordance:**
+  - Chuyển bảng màu sang Clean Editorial (Light mặc định `#FFFFFF`/`#0B7A5E`, Dark `#0E0F11`/`#2DD4A3`), loại bỏ hoàn toàn màu tím neon `#8B5CF6`, glow và hiệu ứng `animate-float` / `animate-ping`.
+  - Đảo `<SkipLink />` lên trước `<ScrollProgress />` trong `src/app/layout.tsx` (focus ngay ở lần nhấn `Tab` đầu tiên).
+  - Loại bỏ `card-interactive`/`cursor-pointer` trên thẻ tĩnh (`AboutSection`, `SkillGroup`, `ProjectCard` whitespace); các chip công nghệ ở Hero là `<Link href="/projects?tech=...">` tương tác thật; `FeaturedProjects` đọc trực tiếp từ `getAllProjects()`.
+  - Bổ sung đầy đủ trạng thái: 4 file `loading.tsx`, nâng cấp `EmptyState`, `error.tsx`, `global-error.tsx`, và trang `not-found.tsx` tương tác 2 tab (Mini Terminal + Bug Dodge Mini-Game).
+  - Cập nhật đồng bộ bộ kiểm thử `tests/unit/{mdx,seo,github}.test.ts`, `tests/components/{hero,about-section,skill-group,project-card,project-header,not-found,empty-and-error}.test.tsx`, `tests/e2e/{navigation,projects-filter,seo-and-security}.spec.ts` và `scripts/e2e-verify.mjs`.
+- **Kết quả kiểm thử sau cùng:**
+  - `npm run validate:content`: 2/2 tệp MDX (`pokenexus.mdx`, `portfolio.mdx`) hợp lệ với 6/6 heading.
+  - `npm run typecheck`: 0 lỗi TypeScript (`strict: true`, `noUncheckedIndexedAccess: true`).
+  - `npm run lint`: 0 lỗi, 0 cảnh báo ESLint.
+  - `npm test`: 25/25 test files, 108/108 tests pass.
+  - `npm run build`: Thành công (exit code 0, 12/12 trang/route). Shared First Load JS: `87.2 kB`; `/`: `112 kB` (Size `5.48 kB`); `/_not-found`: `87.4 kB` (Size `153 B`); `/projects`: `113 kB` (Size `6.36 kB`); `/projects/[slug]` (`/projects/pokenexus`, `/projects/portfolio`): `103 kB` (Size `1.9 kB`); `/contact`: `122 kB` (Size `20.7 kB`).
+  - `npm run test:e2e:cdp`: Pass 30/30 kiểm tra (6 HTTP SEO/Security/OG PNG gồm `/opengraph-image` 57,538 bytes, `/projects/pokenexus/opengraph-image` 43,584 bytes, `/projects/portfolio/opengraph-image` 50,893 bytes; 12 Desktop `1280x720` và 12 Mobile `390x844`, 0 console errors, 0 horizontal overflow, Fresh Light theme + SkipLink focus ở lần Tab thứ 1).
+
+
+### Ghi chú Kỹ thuật ngày 29/12/2026 (Hoàn thiện Skyline Arcade Glass & Đồng bộ Figma):
+- **Triển khai chính thức giao diện `Skyline Arcade Glass` vào mã nguồn:**
+  - Cập nhật bộ token Light/Dark + dải tương phản Deep Skyline (`#132242` / `#080F1E`), tiện ích `.glass-surface`, `.skyline-hero-bg`, `.skyline-projects-bg`, và các chuyển động vừa phải lấy cảm hứng từ PokeNexus (`animate-float`, `animate-float-shadow`, `animate-pop`, `animate-chip`, `pass-shine`, `island-card`; không dùng hạt bay rải nền, tôn trọng `prefers-reduced-motion`).
+  - Nâng cấp `Hero` (`Kiểu A: Sân khấu Tương tác`) với khung hội thoại kính mờ chuyển 4 góc nhìn (`Full-stack Lab`, `Frontend Craft`, `Backend Java`, `Creative Media`), chân dung thật `avatar.jpg` kèm 2 nhãn nổi không đè chữ và 7 chip công nghệ trọng tâm.
+  - Nâng cấp `AboutSection` thành thẻ `PASS #2026` có hiệu ứng quét sáng khi hover; bổ sung Bản đồ Kỹ năng – Bằng chứng tương tác kèm đường nối SVG trong `SkillsSection`; cập nhật `FeaturedProjects` dạng thẻ đảo hơi nghiêng cân bằng khi hover.
+  - Khắc phục 2 lỗi tương phản/opacity biến CSS hex trên `ScrollProgress` (`bg-surface/90` -> `glass-surface`) và nhãn `"Khớp kỹ năng"` (`bg-canopy-accent text-[#10203A]`), đồng thời sửa các lớp `bg-canopy-surface/60` và `border-canopy-border/80` trong `SiteFooter`.
+  - Đồng bộ `docs/design-system.md`, bổ sung kiểm thử trong `tests/components/hero.test.tsx` và `tests/components/skills-section.test.tsx`.
+- **Đồng bộ Figma (gói Starter MCP đã hồi hạn mức):**
+  - Tạo Variable Collection `Skyline Arcade Glass` (`VariableCollectionId:22:309`, 25 biến màu Light/Dark), 4 component gốc tái sử dụng (`22:394`, `22:396`, `22:398`, `22:400`) và 3 bảng xem trước chỉnh sửa được trên file `U4T4ATtfoZp3k0UdOYkvMf`: Design System & States (`22:335`), Homepage Light 1440px (`22:452`) và Hero Dark 1440px (`22:604`). Đã sửa lỗi nền trắng mặc định trên wrapper con của bảng swatch Dark Mode và kiểm chứng trực tiếp bằng screenshot.
+- **Kết quả kiểm thử thực tế sau cùng:**
+  - `npm run typecheck`: 0 lỗi TypeScript.
+  - `npm run lint`: `No ESLint warnings or errors`.
+  - `npm test`: 27/27 test files, 114/114 tests pass.
+  - `npm run build`: Thành công (exit 0, 0 cảnh báo Tailwind). First Load JS `/`: `119 kB` (< 150 kB); `/projects`: `113 kB`; `/projects/[slug]`: `103 kB`; `/contact`: `122 kB`.
+  - `npm run test:e2e:cdp`: Pass 100% (Desktop `1280x720`, Mobile `390x844`, SEO, Dynamic OG PNG, Security Headers, 0 lỗi console/runtime).
+  - Kiểm tra trực quan bằng ảnh chụp production (`1440x900` Light/Dark & `375x667` Mobile): 0 lỗi đè chữ, 0 lỗi tương phản.
+- **Hạng mục còn lại do phụ thuộc tài khoản ngoài:** `TASK-26` (cấu hình Vercel Dashboard, biến môi trường và DNS tên miền thật) tiếp tục giữ trạng thái `IN_PROGRESS` để chủ dự án hoàn tất khi deploy.

@@ -91,6 +91,14 @@ Nội dung.
   });
 
   it("loads and parses existing projects in content/projects/", async () => {
+    const pokenexusProject = await getProjectBySlug("pokenexus");
+    expect(pokenexusProject).not.toBeNull();
+    expect(pokenexusProject?.frontmatter.title).toBe("PokeNexus");
+    expect(pokenexusProject?.frontmatter.coverImage).toBe(
+      "/images/projects/pokenexus.png",
+    );
+    expect(pokenexusProject?.toc.length).toBeGreaterThanOrEqual(6);
+
     const portfolioProject = await getProjectBySlug("portfolio");
     expect(portfolioProject).not.toBeNull();
     expect(portfolioProject?.frontmatter.title).toBe("Portfolio Web Application");
@@ -98,9 +106,12 @@ Nội dung.
 
     const allProjects = await getAllProjects();
     expect(allProjects.length).toBeGreaterThanOrEqual(2);
+    expect(allProjects.map((item) => item.slug)).toEqual([
+      "pokenexus",
+      "portfolio",
+    ]);
 
-    const backendProject = await getProjectBySlug("backend-services");
-    expect(backendProject).not.toBeNull();
-    expect(backendProject?.toc.length).toBeGreaterThanOrEqual(6);
+    const missingProject = await getProjectBySlug("non-existent-slug-xyz");
+    expect(missingProject).toBeNull();
   });
 });

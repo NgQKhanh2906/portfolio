@@ -16,6 +16,7 @@ export const TECH_REGISTRY: Record<string, TechItem> = {
   react: { slug: "react", name: "React", category: "Frontend" },
   nextjs: { slug: "nextjs", name: "Next.js", category: "Frontend" },
   tailwindcss: { slug: "tailwindcss", name: "Tailwind CSS", category: "Frontend" },
+  vite: { slug: "vite", name: "Vite", category: "Frontend" },
 
   // Backend
   nodejs: { slug: "nodejs", name: "Node.js", category: "Backend" },

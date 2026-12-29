@@ -10,31 +10,36 @@
 | Nhất quán bằng token | Không viết mã màu, khoảng cách, bo góc trực tiếp trong component; luôn dùng token. |
 | Mobile-first | Thiết kế cho 375px trước, mở rộng dần lên 1440px. |
 
-Ngôn ngữ thiết kế gợi ý: "Engineering notebook" - lưới chấm mờ ở nền Hero, đường kẻ mảnh, nhãn mono nhỏ phía trên tiêu đề section (ví dụ `01 / PROJECTS`).
+Ngôn ngữ thiết kế áp dụng: **"Skyline Arcade Glass" (Landing Page Sân khấu Tương tác)** — kết hợp dải nền trời xanh (`#DCEEFF`) chuyển dịu sang cam đào (`#FFF2E8` / `#FFF9E6`), bề mặt kính mờ (`backdrop-filter: blur(14px)`), khối tương phản xanh đêm Deep Skyline (`#132242`), màu nhấn Ocean Blue (`#2563EB` Light / `#38BDF8` Dark) cùng điểm nhấn Cam ấm (`#F97316` / `#FB923C`) và Vàng nắng (`#F5B82E` / `#FACC15`). Hiệu ứng ở mức vui nhộn vừa phải (khung hội thoại `pop-in`, chân dung `float`, `pass-shine`, thẻ đảo nghiêng cân bằng khi hover; không dùng hạt bay rải nền), tôn trọng `prefers-reduced-motion` và chuẩn hóa đủ 7 trạng thái tương tác + 4 trạng thái trang.
 
 ---
 
 ## 2. Bảng màu (Color Palette)
 
-Token được khai báo dưới dạng CSS custom property, theme Light gán trên `:root`, theme Dark gán trên `.dark`. Tailwind ánh xạ token thành class (ví dụ `bg-surface`, `text-muted`).
+Token được khai báo dưới dạng CSS custom property, theme Light gán trên `:root`, theme Dark gán trên `.dark`. Tailwind ánh xạ token thành class (ví dụ `bg-surface`, `text-muted`, `bg-canopy-bg`).
 
 ### 2.1. Màu ngữ nghĩa (Semantic tokens)
 
 | Token | Light | Dark | Mục đích sử dụng |
 | :--- | :--- | :--- | :--- |
-| `--color-bg` | `#FAFAF9` | `#0B0B0C` | Nền trang |
-| `--color-surface` | `#FFFFFF` | `#131316` | Nền card, header khi cuộn, dialog |
-| `--color-surface-2` | `#F4F4F2` | `#1B1B1F` | Nền hover, mục đang chọn, code block |
-| `--color-border` | `#E4E4E0` | `#27272B` | Viền card, đường phân cách |
-| `--color-border-strong` | `#C9C9C3` | `#3A3A40` | Viền input, viền khi hover |
-| `--color-text` | `#141414` | `#EDEDEF` | Chữ chính |
-| `--color-text-muted` | `#5C5C57` | `#A0A0A8` | Chữ phụ, mô tả, thời gian |
-| `--color-text-subtle` | `#8A8A84` | `#6E6E76` | Placeholder, nhãn mờ (chỉ dùng cho chữ từ 18px hoặc phần tử không phải nội dung chính) |
-| `--color-accent` | `#0B7A5E` | `#2DD4A3` | Màu nhấn: link, nút chính, trạng thái active |
-| `--color-accent-hover` | `#08634C` | `#5EE3BB` | Hover của màu nhấn |
-| `--color-accent-fg` | `#FFFFFF` | `#04241B` | Chữ trên nền màu nhấn |
-| `--color-accent-soft` | `#E3F4EE` | `#0F2E25` | Nền nhạt của badge, chip đang chọn |
-| `--color-focus` | `#0B7A5E` | `#2DD4A3` | Focus ring |
+| `--color-bg` | `#EDF4FF` | `#0C1426` | Nền trang chính |
+| `--color-surface` | `#FFFFFF` | `#16223E` | Nền card, header khi cuộn, dialog |
+| `--color-surface-2` | `#E4EFFF` | `#1D2B4D` | Nền section phụ, mục đang hover, code block |
+| `--color-border` | `#CBDDF6` | `#2B4170` | Viền card, đường phân cách |
+| `--color-border-strong` | `#9EC0EE` | `#3E5A94` | Viền input, viền khi hover |
+| `--color-text` | `#10203A` | `#F1F5FF` | Chữ chính |
+| `--color-text-muted` | `#445776` | `#B4C4E4` | Chữ phụ, mô tả, thời gian |
+| `--color-text-subtle` | `#5B6F8E` | `#8DA2CA` | Placeholder, nhãn phụ (đạt >= 4.5:1 trên nền chuẩn) |
+| `--color-accent` | `#2563EB` | `#38BDF8` | Màu nhấn chính: link, nút chính, trạng thái active/selected |
+| `--color-accent-hover` | `#1D4ED8` | `#7DD3FC` | Hover của màu nhấn |
+| `--color-accent-fg` | `#FFFFFF` | `#081426` | Chữ trên nền màu nhấn |
+| `--color-accent-soft` | `#DBEAFE` | `#162D4A` | Nền nhạt của badge, chip đang chọn |
+| `--color-warm` | `#F97316` | `#FB923C` | Điểm nhấn cam ấm và focus ring |
+| `--color-canopy-bg` | `#132242` | `#080F1E` | Nền khối màu tương phản Deep Skyline (About, Footer) |
+| `--color-canopy-surface` | `#1D2F59` | `#121E38` | Bề mặt thẻ Developer Pass trên nền Deep Skyline |
+| `--color-canopy-text` | `#F1F5FF` | `#F1F5FF` | Chữ chính trên nền Deep Skyline |
+| `--color-canopy-accent` | `#F5B82E` | `#FACC15` | Điểm nhấn vàng nắng trên nền Deep Skyline |
+| `--color-focus` | `#F97316` | `#FB923C` | Focus ring (outline 2px, offset 2px) |
 
 ### 2.2. Màu trạng thái (Status tokens)
 
